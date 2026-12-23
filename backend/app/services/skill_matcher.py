@@ -218,45 +218,44 @@ def classify_skills(
     return classify_requirements(extracted, reqs, resume_text, skill_map)
 
 
-def check_experience(resume_text: str, job_description: str | None) -> ExperienceCheck:
-    """Compare required years of experience in JD against resume."""
+def check_experience(resume_text: str, job_description: str | None) -> ExperienceCheck | None:
+    """Compare required years of experience in JD against candidate years/months in resume."""
     if not job_description:
-        return ExperienceCheck(status="unclear", note="No job description provided.")
+        return None
 
-    jd_match = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*years?", job_description, flags=re.IGNORECASE)
+    jd_match = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)", job_description, re.I)
     if not jd_match:
-        return ExperienceCheck(status="unclear", note="No years-of-experience requirement stated.")
+        return None
 
-    required_years = float(jd_match.group(1))
-    resume_norm = _normalize_whitespace(resume_text)
+    required = float(jd_match.group(1))
 
-    if re.search(r"under\s+1\s+year|less\s+than\s+1\s+year|<\s*1\s*year", resume_norm):
-        candidate_years: float | None = 0.5
-    else:
-        res_match = re.search(r"(\d+(?:\.\d+)?)\s*\+?\s*years?", resume_norm)
-        candidate_years = float(res_match.group(1)) if res_match else None
+    year_re = r"(\d+(?:\.\d+)?)\s*\+?\s*(?:years?|yrs?)"
+    month_re = r"(\d+(?:\.\d+)?)\s*\+?\s*(?:months?|mos?)"
+    year_matches = [float(m.group(1)) for m in re.finditer(year_re, resume_text, re.I)]
+    month_matches = [float(m.group(1)) / 12.0 for m in re.finditer(month_re, resume_text, re.I)]
 
-    if candidate_years is None:
+    candidates = year_matches + month_matches
+    if not candidates:
         return ExperienceCheck(
-            required_years=required_years,
+            required_years=required,
             candidate_years=None,
             status="unclear",
-            note=f"JD asks for {required_years:g}+ years; resume does not state total years.",
+            note=f"JD asks for {required:g}+ years; resume does not state total years.",
         )
 
-    if candidate_years >= required_years:
+    candidate = round(max(candidates), 2)
+    if candidate >= required:
         return ExperienceCheck(
-            required_years=required_years,
-            candidate_years=candidate_years,
+            required_years=required,
+            candidate_years=candidate,
             status="met",
-            note=f"Resume indicates ~{candidate_years:g} years vs {required_years:g}+ required.",
+            note=f"JD asks for {required:g}+ years; resume shows ~{candidate:g} years.",
         )
-
     return ExperienceCheck(
-        required_years=required_years,
-        candidate_years=candidate_years,
+        required_years=required,
+        candidate_years=candidate,
         status="not met",
-        note=f"JD asks for {required_years:g}+ years; resume shows under {required_years:g} years.",
+        note=f"JD asks for {required:g}+ years; resume shows ~{candidate:g} years.",
     )
 
 

@@ -21,6 +21,7 @@ def create_groq_chain(settings: Settings) -> Runnable:
         api_key=settings.groq_api_key,
         temperature=0,
         timeout=30,
+        max_tokens=4096
     )
     structured_llm = llm.with_structured_output(
         ResumeAnalysis,

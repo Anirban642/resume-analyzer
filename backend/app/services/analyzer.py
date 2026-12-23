@@ -1,3 +1,5 @@
+import re
+
 import httpx
 
 from app.core.config import Settings
@@ -37,6 +39,26 @@ def _build_requirements_from_report(
     return requirements
 
 
+
+def _expand_requirement(
+    label: str,
+    tier: str,
+    alternatives: list[str] | None = None,
+) -> list[ExtractedRequirement]:
+    """Split compound 'A with B' into separate requirements and 'A or B' into alternatives."""
+    if alternatives and len(alternatives) > 1:
+        return [ExtractedRequirement(label=label, tier=tier, alternatives=alternatives)]
+
+    parts = [part.strip() for part in re.split(r"\s+with\s+|\s+and\s+|/", label) if part.strip()]
+    out: list[ExtractedRequirement] = []
+    for part in parts:
+        if " or " in part:
+            alts = [a.strip() for a in part.split(" or ") if a.strip()]
+            out.append(ExtractedRequirement(label=part, tier=tier, alternatives=alts))
+        else:
+            out.append(ExtractedRequirement(label=part, tier=tier, alternatives=[part]))
+    return out
+
 def _apply_deterministic_post_processing(
     report: ResumeAnalysis,
     resume_text: str,
@@ -46,14 +68,9 @@ def _apply_deterministic_post_processing(
     skill_map = load_skill_map()
 
     if report.classified_skills:
-        requirements = [
-            ExtractedRequirement(
-                label=item.name,
-                tier=item.tier,
-                alternatives=item.alternatives or [item.name],
-            )
-            for item in report.classified_skills
-        ]
+        requirements = []
+        for item in report.classified_skills:
+            requirements.extend(_expand_requirement(item.name, item.tier, item.alternatives))
     else:
         requirements = _build_requirements_from_report(report)
 
