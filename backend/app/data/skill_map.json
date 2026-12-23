@@ -15,8 +15,8 @@
     "js": "javascript",
     "es6": "javascript",
     "ts": "typescript",
-    "html5": "html",
-    "css3": "css",
+    "html5": "html5",
+    "css3": "css3",
     "restful api": "rest api",
     "restful apis": "rest api",
     "rest apis": "rest api",
@@ -40,12 +40,19 @@
     "permissions": "authorization",
     "fast api": "fastapi",
     "py": "python",
-    "python3": "python"
+    "python3": "python",
+    "llm api": "llm apis",
+    "llm apis": "llm apis",
+    "ci/cd": "ci/cd",
+    "cicd": "ci/cd",
+    "k8s": "kubernetes",
+    "springboot": "spring boot",
+    "spring-boot": "spring boot"
   },
   "implies": {
-    "react": ["javascript", "html", "css"],
-    "next.js": ["react", "javascript", "html", "css"],
-    "angular": ["typescript", "javascript", "html", "css"],
+    "react": ["javascript", "html", "html5", "css", "css3"],
+    "next.js": ["react", "javascript", "html", "html5", "css", "css3"],
+    "angular": ["typescript", "javascript", "html", "html5", "css", "css3"],
     "typescript": ["javascript"],
     "fastapi": ["python", "rest api"],
     "express": ["node.js", "javascript"],
@@ -55,6 +62,10 @@
     "mongodb": ["database"]
   },
   "likely": [
+    {
+      "requires": ["react"],
+      "suggests": ["responsive design"]
+    },
     {
       "requires": ["rest api", "database"],
       "suggests": ["authentication", "authorization"]

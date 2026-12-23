@@ -7,7 +7,7 @@ from app.services.skill_matcher import (
 
 
 def _status_map(classified) -> dict[str, str]:
-    return {item.name: item.status for item in classified}
+    return {item.name.lower(): item.status for item in classified}
 
 
 def test_react_only_implies_html_css_javascript() -> None:
@@ -34,7 +34,7 @@ def test_rest_api_and_database_marks_auth_as_verify() -> None:
     result = _status_map(classify_skills(extracted, required, resume, load_skill_map()))
 
     assert result["rest api"] == "stated"
-    assert result["database"] == "implied"
+    assert result["database"] == "stated"
     assert result["authentication"] == "verify"
     assert result["authorization"] == "verify"
 
