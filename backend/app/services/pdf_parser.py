@@ -57,7 +57,8 @@ def extract_text_from_pdf(data: bytes, filename: str | None = None) -> str:
         raise AppError(
             400,
             "too_many_pages",
-            f"The PDF has {len(reader.pages)} pages. Please upload a resume with {MAX_PDF_PAGES} pages or fewer.",
+            f"The PDF has {len(reader.pages)} pages. "
+            f"Please upload a resume with {MAX_PDF_PAGES} pages or fewer.",
         )
 
     page_texts: list[str] = []
@@ -69,7 +70,8 @@ def extract_text_from_pdf(data: bytes, filename: str | None = None) -> str:
         raise AppError(
             400,
             "scanned_pdf_no_text",
-            "No readable text was found in this PDF. It may be scanned or image-only; please paste your resume text instead.",
+            "No readable text was found in this PDF. "
+            "It may be scanned or image-only; please paste your resume text instead.",
         )
 
     return combined_text

@@ -67,7 +67,12 @@ def _map_provider_error(exc: Exception, settings: Settings) -> AppError:
             "groq_rate_limit",
             "The AI service rate limit was reached. Please wait a moment and try again.",
         )
-    if "api key" in message or "api_key" in message or "unauthorized" in message or "401" in message:
+    if (
+        "api key" in message
+        or "api_key" in message
+        or "unauthorized" in message
+        or "401" in message
+    ):
         return AppError(
             503,
             "missing_api_key",
@@ -77,7 +82,8 @@ def _map_provider_error(exc: Exception, settings: Settings) -> AppError:
         return AppError(
             503,
             "model_not_pulled",
-            f"Ollama model '{settings.ollama_model}' is not available. Run: ollama pull {settings.ollama_model}",
+            f"Ollama model '{settings.ollama_model}' is not available. "
+            f"Run: ollama pull {settings.ollama_model}",
         )
     if "connect" in message or "connection refused" in message:
         return AppError(
