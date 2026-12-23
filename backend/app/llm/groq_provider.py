@@ -24,7 +24,7 @@ def create_groq_chain(settings: Settings) -> Runnable:
     )
     structured_llm = llm.with_structured_output(
         ResumeAnalysis,
-        method="json_schema",
+        method="function_calling",
         strict=True,
     )
     return build_analysis_prompt() | structured_llm
