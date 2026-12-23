@@ -1,0 +1,17 @@
+<header class="masthead">
+  <div class="container masthead-inner">
+    <a routerLink="/" class="brand">
+      <span class="brand-title">Resume Proof</span>
+      <span class="mono-label">DOC NO. 01</span>
+    </a>
+    <nav aria-label="Primary navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+      <a routerLink="/analyze" routerLinkActive="active">Analyze</a>
+      <a routerLink="/about" routerLinkActive="active">About</a>
+    </nav>
+  </div>
+</header>
+
+<main class="container page-body">
+  <router-outlet />
+</main>

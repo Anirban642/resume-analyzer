@@ -23,6 +23,14 @@ class ResumeAnalysis(BaseModel):
     summary: str = Field(
         description="Concise 2-4 sentence editorial overview of the candidate's fit and clarity."
     )
+    ats_score: int = Field(
+        ge=0,
+        le=100,
+        description="Estimated ATS readiness score from 0 to 100 based on formatting clarity, keyword alignment, and concrete evidence.",
+    )
+    ats_score_note: str = Field(
+        description="One-sentence rationale explaining the estimated ATS score."
+    )
     strengths: list[str] = Field(
         description="Concrete, evidence-backed strengths found in the resume."
     )

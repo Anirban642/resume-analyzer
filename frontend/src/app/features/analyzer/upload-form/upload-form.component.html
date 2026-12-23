@@ -1,0 +1,98 @@
+<section class="analyzer-header">
+  <p class="mono-label">Submission Desk</p>
+  <h1>Submit a manuscript for structured review.</h1>
+  <p class="privacy-note">
+    Privacy note: Resumes are never stored. The deployed version sends text to Groq for analysis.
+  </p>
+</section>
+
+<form class="form-grid" (ngSubmit)="onSubmit()" novalidate>
+  <div class="sheet panel">
+    <div class="panel-head">
+      <span class="mono-label">01. Resume Manuscript</span>
+      <div class="mode-toggle" role="tablist" aria-label="Resume input mode">
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="inputMode() === 'pdf'"
+          [class.active]="inputMode() === 'pdf'"
+          (click)="setMode('pdf')"
+        >
+          Upload PDF
+        </button>
+        <button
+          type="button"
+          role="tab"
+          [attr.aria-selected]="inputMode() === 'paste'"
+          [class.active]="inputMode() === 'paste'"
+          (click)="setMode('paste')"
+        >
+          Paste Text
+        </button>
+      </div>
+    </div>
+
+    @if (inputMode() === 'pdf') {
+      <div
+        class="dropzone"
+        [class.dragging]="isDragging()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave()"
+        (drop)="onDrop($event)"
+      >
+        @if (selectedFile(); as file) {
+          <p class="file-name">{{ file.name }}</p>
+          <p class="mono-label">{{ (file.size / 1024).toFixed(1) }} KB ready</p>
+          <button type="button" class="btn-secondary" (click)="clearFile()">Remove file</button>
+        } @else {
+          <p>Drop a PDF here (max 5 MB, 10 pages)</p>
+          <label class="btn-secondary file-label">
+            Browse PDF
+            <input type="file" accept=".pdf,application/pdf" (change)="onFileSelected($event)" />
+          </label>
+        }
+      </div>
+    } @else {
+      <label class="sr-only" for="resume-text">Resume text</label>
+      <textarea
+        id="resume-text"
+        name="resumeText"
+        rows="11"
+        placeholder="Paste your resume text here..."
+        [ngModel]="resumeText()"
+        (ngModelChange)="resumeText.set($event)"
+      ></textarea>
+      <p class="counter mono-label">
+        {{ resumeText().length.toLocaleString() }} / {{ maxResumeChars.toLocaleString() }} chars
+      </p>
+    }
+  </div>
+
+  <div class="sheet panel">
+    <div class="panel-head">
+      <span class="mono-label">02. Job Description (Optional)</span>
+    </div>
+    <label class="sr-only" for="job-description">Job description</label>
+    <textarea
+      id="job-description"
+      name="jobDescription"
+      rows="11"
+      placeholder="Paste the target role description to get matched and missing skills..."
+      [ngModel]="jobDescription()"
+      (ngModelChange)="jobDescription.set($event)"
+    ></textarea>
+    <p class="counter mono-label">
+      {{ jobDescription().length.toLocaleString() }} / {{ maxJdChars.toLocaleString() }} chars
+    </p>
+  </div>
+
+  @if (validationError(); as err) {
+    <div class="error-banner" role="alert">
+      <strong>Check input:</strong> {{ err }}
+    </div>
+  }
+
+  <div class="submit-row">
+    <button type="submit" class="btn-primary">Run Editorial Review</button>
+  </div>
+</form>
