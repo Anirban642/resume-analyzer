@@ -1,0 +1,63 @@
+{
+  "aliases": {
+    "react.js": "react",
+    "reactjs": "react",
+    "react js": "react",
+    "next.js": "next.js",
+    "nextjs": "next.js",
+    "angular.js": "angularjs",
+    "angularjs": "angularjs",
+    "node": "node.js",
+    "nodejs": "node.js",
+    "node js": "node.js",
+    "express.js": "express",
+    "expressjs": "express",
+    "js": "javascript",
+    "es6": "javascript",
+    "ts": "typescript",
+    "html5": "html",
+    "css3": "css",
+    "restful api": "rest api",
+    "restful apis": "rest api",
+    "rest apis": "rest api",
+    "rest": "rest api",
+    "postgres": "postgresql",
+    "postgresql": "postgresql",
+    "mongo": "mongodb",
+    "mongodb": "mongodb",
+    "mysql": "mysql",
+    "sqlite": "sqlite",
+    "sql server": "sql server",
+    "database": "database",
+    "databases": "database",
+    "db": "database",
+    "rdbms": "database",
+    "auth": "authentication",
+    "jwt": "authentication",
+    "oauth": "authentication",
+    "oauth2": "authentication",
+    "rbac": "authorization",
+    "permissions": "authorization",
+    "fast api": "fastapi",
+    "py": "python",
+    "python3": "python"
+  },
+  "implies": {
+    "react": ["javascript", "html", "css"],
+    "next.js": ["react", "javascript", "html", "css"],
+    "angular": ["typescript", "javascript", "html", "css"],
+    "typescript": ["javascript"],
+    "fastapi": ["python", "rest api"],
+    "express": ["node.js", "javascript"],
+    "postgresql": ["database", "sql"],
+    "mysql": ["database", "sql"],
+    "sqlite": ["database", "sql"],
+    "mongodb": ["database"]
+  },
+  "likely": [
+    {
+      "requires": ["rest api", "database"],
+      "suggests": ["authentication", "authorization"]
+    }
+  ]
+}
