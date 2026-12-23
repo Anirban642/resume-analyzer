@@ -11,21 +11,13 @@
 
 <div class="proof-layout">
   <article class="sheet document-body">
-    <section
-      class="ats-block"
-      [attr.data-tone]="atsTone()"
-      aria-label="Estimated ATS readiness score"
-    >
+    <section class="ats-block" aria-label="Estimated ATS readiness score">
       <div class="ats-score-box">
         <span class="mono-label">ATS Score</span>
         <strong class="ats-value">{{ report().ats_score }}<span>/100</span></strong>
-        <span class="ats-badge mono-label">{{ atsLabel() }}</span>
       </div>
       <div class="ats-note">
         <p>{{ report().ats_score_note }}</p>
-        <div class="ats-meter" aria-hidden="true">
-          <div class="ats-meter-fill" [style.width.%]="report().ats_score"></div>
-        </div>
         <small class="mono-label">Editorial estimate based on structure, evidence, and keyword alignment.</small>
       </div>
     </section>
@@ -61,7 +53,29 @@
       }
     </section>
 
-    @if (report().matched_skills.length > 0 || report().missing_skills.length > 0) {
+    @if (report().classified_skills?.length) {
+      <section class="proof-section">
+        <h2>Skill Verification Ledger</h2>
+        <ul class="ledger">
+          @for (skill of report().classified_skills; track skill.name) {
+            <li class="ledger-row" [attr.data-status]="skill.status">
+              <div class="ledger-head">
+                <span class="skill-name">
+                  @if (skill.status === 'verify') {
+                    <span class="mark-verify" aria-hidden="true">?</span>
+                  } @else if (skill.status === 'missing') {
+                    <span class="mark-missing" aria-hidden="true">^</span>
+                  }
+                  {{ skill.name }}
+                </span>
+                <span class="status-badge mono-label">{{ skill.status }}</span>
+              </div>
+              <p class="skill-note">{{ skill.note }}</p>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else if (report().matched_skills.length > 0 || report().missing_skills.length > 0) {
       <section class="proof-section skills-grid">
         <div>
           <h3>Matched Skills</h3>
@@ -88,10 +102,7 @@
     @for (note of report().suggestions; track note.title; let i = $index) {
       <div class="sheet note-card">
         <div class="note-head">
-          <span class="note-num">{{ i + 1 }}</span>
-          <span class="mono-label priority" [attr.data-priority]="note.priority">
-            {{ note.priority }}
-          </span>
+          <span class="note-num mono-label">{{ i + 1 }} / {{ note.priority }}</span>
         </div>
         <h3>{{ note.title }}</h3>
         <p>{{ note.detail }}</p>

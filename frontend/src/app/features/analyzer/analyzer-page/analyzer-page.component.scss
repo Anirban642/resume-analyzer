@@ -1,13 +1,14 @@
 .state-card {
-  padding: 3.25rem 2rem;
-  text-align: center;
-  max-width: 540px;
+  position: relative;
+  padding: 3rem 2rem;
+  max-width: 680px;
   margin: 2.5rem auto;
-  box-shadow: var(--shadow-md);
+  border-color: var(--ink-primary);
+  overflow: hidden;
 
   h2 {
-    margin: 0.4rem 0 0.6rem;
-    font-size: 1.65rem;
+    margin: 0.45rem 0 0.6rem;
+    font-size: 1.7rem;
   }
 
   p {
@@ -16,21 +17,48 @@
   }
 }
 
-.spinner {
-  width: 38px;
-  height: 38px;
-  margin: 0 auto 1.25rem;
-  border-radius: 50%;
-  border: 3px solid var(--ink-rule);
-  border-top-color: var(--accent);
-  animation: spin 0.75s linear infinite;
+.step-label {
+  color: var(--proof-red);
+}
+
+.ruler-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 2px;
+  background: var(--proof-red);
+  animation: ruler-scan 2.8s ease-in-out infinite;
+}
+
+@keyframes ruler-scan {
+  0% { transform: translateY(10px); }
+  50% { transform: translateY(230px); }
+  100% { transform: translateY(10px); }
+}
+
+.ghost-lines {
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.7rem;
+
+  div {
+    height: 10px;
+    background: #E8EAE3;
+  }
 }
 
 .api-error {
-  background: var(--ats-low-bg);
-  border: 1px solid var(--ats-low-border);
-  color: var(--ats-low);
-  border-radius: var(--radius-sm);
+  background: var(--proof-red-tint);
+  border: 1px solid var(--proof-red);
+  color: var(--proof-red);
   padding: 0.85rem 1rem;
   margin-bottom: 1.25rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ruler-line {
+    animation: none;
+    top: 50%;
+  }
 }

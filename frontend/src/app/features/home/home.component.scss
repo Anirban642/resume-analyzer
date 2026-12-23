@@ -1,58 +1,42 @@
 .hero {
-  padding: 3rem 2.25rem;
-  margin-bottom: 1.75rem;
-  background: linear-gradient(135deg, #FFFFFF 0%, #F7FAFF 100%);
-  box-shadow: var(--shadow-md);
+  padding: clamp(2rem, 4vw, 3.25rem) clamp(1.5rem, 3.5vw, 2.75rem);
+  margin-bottom: 1.5rem;
+  border-color: var(--ink-primary);
 
   h1 {
-    font-size: clamp(2rem, 4.2vw, 3rem);
-    max-width: 18ch;
-    margin: 0.9rem 0 1rem;
-    letter-spacing: -0.02em;
+    font-size: clamp(2rem, 4vw, 3.1rem);
+    max-width: 22ch;
+    margin: 0.75rem 0 1rem;
   }
 
   .lead {
     color: var(--ink-secondary);
-    max-width: 58ch;
-    margin: 0 0 1.85rem;
-    font-size: 1.05rem;
+    max-width: 68ch;
+    margin: 0 0 2rem;
+    font-size: 1.04rem;
   }
-}
-
-.pill-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  border: 1px solid #BFDBFE;
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.75rem;
+  align-items: center;
+  gap: 1.5rem;
 }
 
 .outline {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 1.15rem;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.25rem;
 }
 
 .outline-item {
   padding: 1.4rem;
-  transition: transform 0.16s ease, box-shadow 0.16s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-md);
-  }
+  border-top: 3px solid var(--ink-primary);
 
   h2 {
     font-size: 1.25rem;
-    margin: 0.7rem 0 0.45rem;
+    margin: 0.55rem 0 0.4rem;
   }
 
   p {
@@ -60,12 +44,4 @@
     color: var(--ink-secondary);
     font-size: 0.94rem;
   }
-}
-
-.step-chip {
-  display: inline-block;
-  padding: 0.2rem 0.55rem;
-  border-radius: 999px;
-  background: var(--paper-bg);
-  border: 1px solid var(--ink-rule);
 }

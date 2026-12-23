@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resume Proof — Editor's Desk Design Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --paper: #F7F8F5;
+      --sheet: #FFFFFF;
+      --ink: #16213A;
+      --ink-muted: #4A5568;
+      --rule: #D4D7CE;
+      --proof-red: #C8321F;
+      --proof-red-bg: #FBECEA;
+      --highlight: #FFE45C;
+      --verify-bg: #EEF0EC;
+
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 2rem 1rem 4rem;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+    }
+
+    .wrap {
+      max-width: 980px;
+      margin: 0 auto;
+      display: grid;
+      gap: 2.25rem;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      margin: 0;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-muted);
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--proof-red);
+      outline-offset: 3px;
+    }
+
+    .section-head {
+      border-bottom: 1px solid var(--rule);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .section-head h2 {
+      font-size: 1.45rem;
+      margin-top: 0.25rem;
+    }
+
+    /* Swatches */
+    .swatches {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.85rem;
+    }
+
+    .swatch {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 0.65rem;
+    }
+
+    .swatch-box {
+      height: 56px;
+      border: 1px solid rgba(22, 33, 58, 0.14);
+      margin-bottom: 0.55rem;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.5rem;
+    }
+
+    .btn-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--proof-red);
+      background: var(--sheet);
+      border: 2px solid var(--proof-red);
+      outline: 2px solid var(--proof-red);
+      outline-offset: -5px;
+      padding: 0.85rem 1.6rem;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
+    }
+
+    .btn-stamp:hover {
+      background: var(--proof-red-bg);
+    }
+
+    .btn-stamp:active {
+      transform: translateY(2px) rotate(-1.5deg) scale(0.98);
+      background: var(--proof-red);
+      color: var(--sheet);
+    }
+
+    .btn-underline {
+      position: relative;
+      background: none;
+      border: 0;
+      padding: 0.35rem 0.1rem;
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .btn-underline::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: var(--ink);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.22s ease;
+    }
+
+    .btn-underline:hover::after,
+    .btn-underline:focus-visible::after {
+      transform: scaleX(1);
+    }
+
+    /* Paper Tray Upload Area */
+    .tray {
+      position: relative;
+      border: 2px solid var(--ink);
+      background: #EFEFE9;
+      padding: 1.75rem 1.25rem;
+      min-height: 170px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 0.65rem;
+      text-align: center;
+    }
+
+    .tray-sheet {
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 1rem 1.35rem;
+      width: min(360px, 100%);
+      box-shadow: 0 6px 0 -2px rgba(22, 33, 58, 0.08);
+      transform: translateY(18px);
+      opacity: 0.7;
+      transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.25s ease;
+    }
+
+    .tray.has-file .tray-sheet {
+      transform: translateY(0);
+      opacity: 1;
+      border-color: var(--ink);
+    }
+
+    /* Ruler-line Loading */
+    .loader-sheet {
+      position: relative;
+      background: var(--sheet);
+      border: 1px solid var(--rule);
+      padding: 1.5rem;
+      min-height: 130px;
+      overflow: hidden;
+    }
+
+    .ruler {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 2px;
+      background: var(--proof-red);
+      animation: scan 2.8s ease-in-out infinite;
+    }
+
+    @keyframes scan {
+      0% { transform: translateY(8px); }
+      50% { transform: translateY(118px); }
+      100% { transform: translateY(8px); }
+    }
+
+    .ghost-line {
+      height: 10px;
+      background: #E8EAE3;
+      margin-bottom: 0.75rem;
+    }
+
+    /* Proof Report Layout */
+    .report-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    @media (min-width: 780px) {
+      .report-grid {
+        grid-template-columns: 1.45fr 0.95fr;
+        align-items: start;
+      }
+    }
+
+    .manuscript {
+      background: var(--sheet);
+      border: 1px solid var(--ink);
+      padding: 1.6rem;
+    }
+
+    .skills-list {
+      display: grid;
+      gap: 0.75rem;
+      margin: 1rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .skill-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-bottom: 0.65rem;
+      border-bottom: 1px dashed var(--rule);
+    }
+
+    .skill-name { font-weight: 600; font-size: 0.98rem; }
+
+    .status-stated .skill-name {
+      background: var(--highlight);
+      padding: 0.08rem 0.35rem;
+    }
+
+    .status-implied .skill-name {
+      border-bottom: 2px dotted var(--ink);
+      padding-bottom: 1px;
+    }
+
+    .mark-verify {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border: 1.5px solid var(--ink);
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      margin-right: 0.3rem;
+    }
+
+    .mark-missing {
+      color: var(--proof-red);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+
+    .status-missing .skill-name { color: var(--proof-red); }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      padding: 0.15rem 0.45rem;
+      border: 1px solid var(--rule);
+      background: var(--paper);
+    }
+
+    .status-missing .badge {
+      color: var(--proof-red);
+      border-color: var(--proof-red);
+      background: var(--proof-red-bg);
+    }
+
+    /* Margin Notes */
+    .margin-notes {
+      display: grid;
+      gap: 0.9rem;
+    }
+
+    .note {
+      background: var(--sheet);
+      border-left: 3px solid var(--proof-red);
+      border-top: 1px solid var(--rule);
+      border-right: 1px solid var(--rule);
+      border-bottom: 1px solid var(--rule);
+      padding: 0.95rem 1.05rem;
+    }
+
+    .note-num {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--proof-red);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .ruler { animation: none; top: 50%; }
+      .tray-sheet, .btn-stamp, .btn-underline::after { transition: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <p class="mono">Phase 3 Preview &middot; Design System</p>
+      <h1 style="font-size: clamp(2rem, 4.5vw, 2.9rem); margin-top: 0.35rem;">
+        The Editor&rsquo;s Desk
+      </h1>
+      <p style="color: var(--ink-muted); max-width: 60ch; margin: 0.6rem 0 0;">
+        A resume is a manuscript being proofread. Paper, ink, proof red, and highlighter&mdash;with zero gradients, glassmorphism, or emoji icons.
+      </p>
+    </header>
+
+    <section>
+      <div class="section-head">
+        <span class="mono">01 / Tokens</span>
+        <h2>Color &amp; Typography</h2>
+      </div>
+      <div class="swatches">
+        <div class="swatch">
+          <div class="swatch-box" style="background: #F7F8F5;"></div>
+          <div class="mono">Paper</div>
+          <div><code>#F7F8F5</code></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-box" style="background: #16213A;"></div>
+          <div class="mono">Ink</div>
+          <div><code>#16213A</code></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-box" style="background: #C8321F;"></div>
+          <div class="mono">Proof Red</div>
+          <div><code>#C8321F</code></div>
+        </div>
+        <div class="swatch">
+          <div class="swatch-box" style="background: #FFE45C;"></div>
+          <div class="mono">Highlighter</div>
+          <div><code>#FFE45C</code></div>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="mono">02 / Controls</span>
+        <h2>Rubber Stamp &amp; Hand-Drawn Underline</h2>
+      </div>
+      <div class="btn-row">
+        <button class="btn-stamp" type="button">Proof Resume</button>
+        <button class="btn-underline" type="button">Start a new manuscript</button>
+        <button class="btn-underline" type="button">Download Markdown proof</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="mono">03 / Upload Tray</span>
+        <h2>Paper Tray (click button to slide sheet in)</h2>
+      </div>
+      <div class="tray" id="tray">
+        <div class="tray-sheet">
+          <div class="mono">Manuscript Tray</div>
+          <div id="trayLabel" style="font-weight: 500; margin-top: 0.25rem;">
+            Drop a PDF resume here (up to 5 MB)
+          </div>
+        </div>
+        <button class="btn-underline" type="button" onclick="toggleTray()">
+          Toggle dropped file animation
+        </button>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="mono">04 / Loading State</span>
+        <h2>Ruler Line Scanning the Page</h2>
+      </div>
+      <div class="loader-sheet" aria-live="polite">
+        <div class="ruler" aria-hidden="true"></div>
+        <p class="mono" style="margin: 0 0 0.9rem; color: var(--proof-red);">
+          Step 2 of 3 &middot; Verifying evidence quotes against resume text
+        </p>
+        <div class="ghost-line" style="width: 82%;"></div>
+        <div class="ghost-line" style="width: 94%;"></div>
+        <div class="ghost-line" style="width: 68%;"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <span class="mono">05 / Proof Report</span>
+        <h2>Four Skill Statuses &amp; Numbered Margin Notes</h2>
+      </div>
+      <div class="report-grid">
+        <article class="manuscript">
+          <span class="mono">Skill Verification Ledger</span>
+          <ul class="skills-list">
+            <li class="skill-row status-stated">
+              <span class="skill-name">React</span>
+              <span class="badge">Stated</span>
+            </li>
+            <li class="skill-row status-implied">
+              <span class="skill-name">JavaScript</span>
+              <span class="badge">Implied</span>
+            </li>
+            <li class="skill-row status-verify">
+              <span class="skill-name"><span class="mark-verify" aria-hidden="true">?</span>Authentication</span>
+              <span class="badge">Verify</span>
+            </li>
+            <li class="skill-row status-missing">
+              <span class="skill-name"><span class="mark-missing" aria-hidden="true">^</span>TypeScript</span>
+              <span class="badge">Missing</span>
+            </li>
+          </ul>
+        </article>
+        <aside class="margin-notes">
+          <span class="mono">Margin Notes</span>
+          <div class="note">
+            <span class="note-num">01 / IMPLIED</span>
+            <h3 style="font-size: 1.05rem; margin: 0.25rem 0;">List JavaScript explicitly</h3>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--ink-muted);">
+              Implied by React.js, but keyword filters may not infer it automatically.
+            </p>
+          </div>
+          <div class="note">
+            <span class="note-num">02 / VERIFY</span>
+            <h3 style="font-size: 1.05rem; margin: 0.25rem 0;">Authentication</h3>
+            <p style="margin: 0; font-size: 0.9rem; color: var(--ink-muted);">
+              If you have built this, mention it in your REST API project bullets.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function toggleTray() {
+      const tray = document.getElementById('tray');
+      const label = document.getElementById('trayLabel');
+      const hasFile = tray.classList.toggle('has-file');
+      label.textContent = hasFile
+        ? 'anirban-das-resume.pdf — ready for proofing'
+        : 'Drop a PDF resume here (up to 5 MB)';
+    }
+  </script>
+</body>
+</html>

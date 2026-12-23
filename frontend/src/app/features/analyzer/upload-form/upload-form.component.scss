@@ -2,9 +2,8 @@
   margin-bottom: 1.5rem;
 
   h1 {
-    font-size: clamp(1.75rem, 3.5vw, 2.35rem);
-    margin: 0.35rem 0 0.45rem;
-    letter-spacing: -0.015em;
+    font-size: clamp(1.75rem, 3.2vw, 2.35rem);
+    margin: 0.3rem 0 0.4rem;
   }
 
   .privacy-note {
@@ -17,12 +16,12 @@
 .form-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 
-@media (min-width: 820px) {
+@media (min-width: 860px) {
   .form-grid {
-    grid-template-columns: 1.1fr 0.9fr;
+    grid-template-columns: 1.15fr 0.85fr;
   }
 
   .error-banner,
@@ -32,11 +31,11 @@
 }
 
 .panel {
-  padding: 1.35rem;
+  padding: 1.4rem;
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
-  box-shadow: var(--shadow-sm);
+  gap: 0.9rem;
+  border-color: var(--ink-primary);
 }
 
 .panel-head {
@@ -49,22 +48,18 @@
 
 .mode-toggle {
   display: inline-flex;
-  padding: 0.2rem;
-  background: var(--paper-bg);
-  border: 1px solid var(--ink-rule);
-  border-radius: 999px;
+  border: 1px solid var(--ink-primary);
 
   button {
     border: 0;
     background: transparent;
     color: var(--ink-secondary);
-    padding: 0.32rem 0.85rem;
-    border-radius: 999px;
-    font-family: var(--font-sans);
-    font-size: 0.84rem;
-    font-weight: 500;
+    padding: 0.32rem 0.8rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.14s ease, color 0.14s ease;
 
     &.active {
       background: var(--ink-primary);
@@ -73,34 +68,43 @@
   }
 }
 
+/* Paper tray dropzone */
 .dropzone {
-  border: 2px dashed var(--ink-rule);
-  border-radius: var(--radius-md);
-  padding: 2.4rem 1.25rem;
+  position: relative;
+  border: 2px solid var(--ink-primary);
+  background: var(--tray-bg);
+  padding: 2.2rem 1.25rem;
   text-align: center;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  min-height: 235px;
   justify-content: center;
-  background: var(--paper-bg);
+  gap: 0.85rem;
+  min-height: 245px;
+  overflow: hidden;
   transition: border-color 0.16s ease, background 0.16s ease;
 
-  &:hover,
   &.dragging {
-    border-color: var(--accent);
-    background: var(--accent-soft);
+    border-color: var(--proof-red);
+    background: var(--proof-red-tint);
   }
 
   p {
     margin: 0;
     color: var(--ink-secondary);
+    background: var(--sheet-bg);
+    border: 1px solid var(--ink-rule);
+    padding: 0.75rem 1.15rem;
+    max-width: 100%;
+    transform: translateY(10px);
+    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease;
   }
 
   .file-name {
     color: var(--ink-primary);
     font-weight: 600;
+    border-color: var(--ink-primary);
+    transform: translateY(0);
     word-break: break-word;
   }
 }
@@ -121,17 +125,15 @@ textarea {
   width: 100%;
   resize: vertical;
   border: 1px solid var(--ink-rule);
-  border-radius: var(--radius-sm);
   padding: 0.85rem;
   font-family: var(--font-sans);
   font-size: 0.94rem;
   color: var(--ink-primary);
   background: var(--paper-bg);
-  transition: border-color 0.14s ease, background 0.14s ease;
 
   &:focus {
     background: var(--sheet-bg);
-    border-color: var(--accent);
+    border-color: var(--ink-primary);
   }
 }
 
@@ -141,10 +143,9 @@ textarea {
 }
 
 .error-banner {
-  background: var(--ats-low-bg);
-  border: 1px solid var(--ats-low-border);
-  color: var(--ats-low);
-  border-radius: var(--radius-sm);
+  background: var(--proof-red-tint);
+  border: 1px solid var(--proof-red);
+  color: var(--proof-red);
   padding: 0.8rem 1rem;
   font-size: 0.92rem;
 }
@@ -160,4 +161,11 @@ textarea {
   height: 1px;
   overflow: hidden;
   clip: rect(0, 0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dropzone,
+  .dropzone p {
+    transition: none;
+  }
 }

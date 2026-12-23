@@ -11,11 +11,9 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--paper-bg);
-  background-image: radial-gradient(#DCE1EC 0.85px, transparent 0.85px);
-  background-size: 20px 20px;
   color: var(--ink-primary);
   font-family: var(--font-sans);
-  line-height: 1.6;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -23,6 +21,7 @@ h1, h2, h3 {
   font-family: var(--font-serif);
   font-weight: 600;
   line-height: 1.2;
+  letter-spacing: -0.015em;
   margin-top: 0;
   color: var(--ink-primary);
 }
@@ -36,14 +35,14 @@ a:focus-visible,
 input:focus-visible,
 textarea:focus-visible {
   outline: var(--focus-ring);
-  outline-offset: 2px;
+  outline-offset: 3px;
 }
 
 .mono-label {
   font-family: var(--font-mono);
   font-size: 0.72rem;
   font-weight: 500;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-secondary);
 }
@@ -51,79 +50,87 @@ textarea:focus-visible {
 .sheet {
   background: var(--sheet-bg);
   border: 1px solid var(--ink-rule);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-sm);
 }
 
+/* Primary button: rubber stamp */
 .btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.5rem;
-  background: var(--ink-primary);
-  color: var(--sheet-bg);
-  border: 1px solid var(--ink-primary);
-  border-radius: var(--radius-sm);
-  padding: 0.72rem 1.4rem;
-  font-family: var(--font-sans);
-  font-size: 0.95rem;
-  font-weight: 500;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--proof-red);
+  background: var(--sheet-bg);
+  border: 2px solid var(--proof-red);
+  outline: 2px solid var(--proof-red);
+  outline-offset: -5px;
+  padding: 0.8rem 1.5rem;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
+  transition: transform 0.12s ease, background 0.12s ease, color 0.12s ease;
 
   &:hover:not(:disabled) {
-    background: #222B42;
-    transform: translateY(-1px);
-    box-shadow: var(--shadow-md);
+    background: var(--proof-red-tint);
   }
 
   &:active:not(:disabled) {
-    transform: translateY(0);
+    transform: translateY(2px) rotate(-1.5deg) scale(0.98);
+    background: var(--proof-red);
+    color: var(--sheet-bg);
   }
 
   &:disabled {
-    opacity: 0.55;
+    opacity: 0.5;
     cursor: not-allowed;
   }
 }
 
+/* Secondary button: plain text with hand-drawn underline */
 .btn-secondary {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  background: var(--sheet-bg);
-  color: var(--ink-primary);
-  border: 1px solid var(--ink-rule);
-  border-radius: var(--radius-sm);
-  padding: 0.62rem 1.15rem;
+  background: transparent;
+  border: 0;
+  padding: 0.45rem 0.15rem;
   font-family: var(--font-sans);
-  font-size: 0.9rem;
+  font-size: 0.94rem;
   font-weight: 500;
+  color: var(--ink-primary);
   cursor: pointer;
   text-decoration: none;
-  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
 
-  &:hover:not(:disabled) {
-    border-color: var(--ink-primary);
-    background: var(--paper-bg);
-    transform: translateY(-1px);
+  &::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 2px;
+    background: var(--ink-primary);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.22s ease;
+  }
+
+  &:hover::after,
+  &:focus-visible::after {
+    transform: scaleX(1);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
   }
 }
 
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@media (prefers-reduced-motion: reduce) {
+  .btn-primary,
+  .btn-secondary::after {
+    transition: none;
   }
 }
