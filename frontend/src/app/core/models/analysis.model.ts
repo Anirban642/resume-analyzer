@@ -1,7 +1,15 @@
-export type SuggestionPriority = 'high' | 'medium' | 'low';
+export type PriorityLevel = 'high' | 'medium' | 'low';
+
+export type SkillStatus = 'stated' | 'implied' | 'verify' | 'missing';
+
+export interface ClassifiedSkill {
+  name: string;
+  status: SkillStatus;
+  note: string;
+}
 
 export interface PrioritizedSuggestion {
-  priority: SuggestionPriority;
+  priority: PriorityLevel;
   title: string;
   detail: string;
 }
@@ -15,17 +23,17 @@ export interface ResumeAnalysis {
   suggestions: PrioritizedSuggestion[];
   matched_skills: string[];
   missing_skills: string[];
-}
-
-export interface ApiErrorPayload {
-  error: {
-    code: string;
-    message: string;
-  };
+  classified_skills?: ClassifiedSkill[];
 }
 
 export interface AnalysisSubmission {
   file: File | null;
   resumeText: string;
   jobDescription: string;
+}
+
+export interface ApiErrorPayload {
+  error: {
+    message: string;
+  };
 }
