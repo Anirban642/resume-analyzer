@@ -11,6 +11,8 @@ body {
   margin: 0;
   padding: 0;
   background-color: var(--paper-bg);
+  background-image: radial-gradient(#DCE1EC 0.85px, transparent 0.85px);
+  background-size: 20px 20px;
   color: var(--ink-primary);
   font-family: var(--font-sans);
   line-height: 1.6;
@@ -39,7 +41,8 @@ textarea:focus-visible {
 
 .mono-label {
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: 0.72rem;
+  font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--ink-secondary);
@@ -48,7 +51,8 @@ textarea:focus-visible {
 .sheet {
   background: var(--sheet-bg);
   border: 1px solid var(--ink-rule);
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
 }
 
 .btn-primary {
@@ -60,15 +64,22 @@ textarea:focus-visible {
   color: var(--sheet-bg);
   border: 1px solid var(--ink-primary);
   border-radius: var(--radius-sm);
-  padding: 0.7rem 1.35rem;
+  padding: 0.72rem 1.4rem;
   font-family: var(--font-sans);
   font-size: 0.95rem;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
+  transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.14s ease;
 
   &:hover:not(:disabled) {
-    background: #252C3D;
+    background: #222B42;
+    transform: translateY(-1px);
+    box-shadow: var(--shadow-md);
+  }
+
+  &:active:not(:disabled) {
+    transform: translateY(0);
   }
 
   &:disabled {
@@ -85,14 +96,34 @@ textarea:focus-visible {
   color: var(--ink-primary);
   border: 1px solid var(--ink-rule);
   border-radius: var(--radius-sm);
-  padding: 0.55rem 1rem;
+  padding: 0.62rem 1.15rem;
   font-family: var(--font-sans);
   font-size: 0.9rem;
   font-weight: 500;
   cursor: pointer;
   text-decoration: none;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.14s ease;
 
   &:hover:not(:disabled) {
     border-color: var(--ink-primary);
+    background: var(--paper-bg);
+    transform: translateY(-1px);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
 }

@@ -1,12 +1,13 @@
 .state-card {
-  padding: 3rem 2rem;
+  padding: 3.25rem 2rem;
   text-align: center;
-  max-width: 560px;
-  margin: 2rem auto;
+  max-width: 540px;
+  margin: 2.5rem auto;
+  box-shadow: var(--shadow-md);
 
   h2 {
     margin: 0.4rem 0 0.6rem;
-    font-size: 1.6rem;
+    font-size: 1.65rem;
   }
 
   p {
@@ -15,10 +16,20 @@
   }
 }
 
+.spinner {
+  width: 38px;
+  height: 38px;
+  margin: 0 auto 1.25rem;
+  border-radius: 50%;
+  border: 3px solid var(--ink-rule);
+  border-top-color: var(--accent);
+  animation: spin 0.75s linear infinite;
+}
+
 .api-error {
-  background: var(--proof-red-tint);
-  border: 1px solid var(--proof-red);
-  color: var(--proof-red);
+  background: var(--ats-low-bg);
+  border: 1px solid var(--ats-low-border);
+  color: var(--ats-low);
   border-radius: var(--radius-sm);
   padding: 0.85rem 1rem;
   margin-bottom: 1.25rem;

@@ -1,8 +1,9 @@
 @if (status() === 'loading') {
   <section class="sheet state-card" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
     <p class="mono-label">Proofing in Progress</p>
     <h2>Reviewing your manuscript...</h2>
-    <p>Extracting text, checking structure, and drafting prioritized editorial notes.</p>
+    <p>Extracting text, scoring ATS readiness, and drafting prioritized editorial notes.</p>
   </section>
 } @else if (status() === 'success' && report(); as currentReport) {
   <app-report-view [report]="currentReport" (resetRequested)="onReset()" />

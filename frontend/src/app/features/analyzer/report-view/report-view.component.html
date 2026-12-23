@@ -11,13 +11,21 @@
 
 <div class="proof-layout">
   <article class="sheet document-body">
-    <section class="ats-block" aria-label="Estimated ATS readiness score">
+    <section
+      class="ats-block"
+      [attr.data-tone]="atsTone()"
+      aria-label="Estimated ATS readiness score"
+    >
       <div class="ats-score-box">
-        <span class="mono-label">ATS Estimate</span>
+        <span class="mono-label">ATS Score</span>
         <strong class="ats-value">{{ report().ats_score }}<span>/100</span></strong>
+        <span class="ats-badge mono-label">{{ atsLabel() }}</span>
       </div>
       <div class="ats-note">
         <p>{{ report().ats_score_note }}</p>
+        <div class="ats-meter" aria-hidden="true">
+          <div class="ats-meter-fill" [style.width.%]="report().ats_score"></div>
+        </div>
         <small class="mono-label">Editorial estimate based on structure, evidence, and keyword alignment.</small>
       </div>
     </section>

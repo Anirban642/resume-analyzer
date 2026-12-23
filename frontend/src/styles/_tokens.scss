@@ -1,16 +1,41 @@
 :root {
-  --paper-bg: #F7F8FA;
+  --paper-bg: #F6F7FB;
   --sheet-bg: #FFFFFF;
-  --ink-primary: #161B26;
-  --ink-secondary: #4A5268;
-  --ink-rule: #D7DCE5;
+  --ink-primary: #141926;
+  --ink-secondary: #525B72;
+  --ink-rule: #E3E7F0;
+
+  /* ATS Score Semantic Colors */
+  --ats-good: #15803D;
+  --ats-good-bg: #ECFDF3;
+  --ats-good-border: #86EFAC;
+
+  --ats-mid: #B45309;
+  --ats-mid-bg: #FFFBEB;
+  --ats-mid-border: #FCD34D;
+
+  --ats-low: #B91C1C;
+  --ats-low-bg: #FEF2F2;
+  --ats-low-border: #FCA5A5;
+
+  /* Accent & Editorial Marks */
   --proof-red: #B8292F;
   --proof-red-tint: #FDF2F2;
   --mark-yellow: #FEF08A;
   --mark-yellow-border: #CA8A04;
+  --accent: #2563EB;
+  --accent-soft: #EFF6FF;
+
+  /* Typography */
   --font-serif: 'Newsreader', Georgia, serif;
   --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
-  --radius-sm: 4px;
-  --focus-ring: 2px solid #161B26;
+
+  /* Radii & Shadows */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 1px 2px rgba(20, 25, 38, 0.04);
+  --shadow-md: 0 8px 24px -6px rgba(20, 25, 38, 0.08), 0 2px 6px rgba(20, 25, 38, 0.04);
+  --focus-ring: 2px solid #2563EB;
 }
