@@ -1,0 +1,16 @@
+@if (status() === 'loading') {
+  <section class="sheet state-card" aria-live="polite">
+    <p class="mono-label">Proofing in Progress</p>
+    <h2>Reviewing your manuscript...</h2>
+    <p>Extracting text, checking structure, and drafting prioritized editorial notes.</p>
+  </section>
+} @else if (status() === 'success' && report(); as currentReport) {
+  <app-report-view [report]="currentReport" (resetRequested)="onReset()" />
+} @else {
+  @if (status() === 'error' && errorMessage(); as msg) {
+    <div class="api-error" role="alert">
+      <strong>Analysis failed:</strong> {{ msg }}
+    </div>
+  }
+  <app-upload-form (submitted)="onAnalyze($event)" />
+}

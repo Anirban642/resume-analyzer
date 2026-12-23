@@ -11,6 +11,8 @@ from app.schemas.analysis import PrioritizedSuggestion, ResumeAnalysis
 def _sample_report() -> ResumeAnalysis:
     return ResumeAnalysis(
         summary="Strong Groq test profile.",
+        ats_score=84,
+        ats_score_note="Good alignment with core backend requirements.",
         strengths=["Clean API design"],
         gaps=["Needs more metrics"],
         suggestions=[

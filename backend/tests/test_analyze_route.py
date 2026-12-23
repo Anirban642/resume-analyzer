@@ -21,6 +21,8 @@ def _clear_limits() -> None:
 def _sample_report() -> ResumeAnalysis:
     return ResumeAnalysis(
         summary="Strong backend engineering foundation.",
+        ats_score=80,
+        ats_score_note="Clear structure with core backend keywords present.",
         strengths=["FastAPI REST API design"],
         gaps=["No quantified testing metrics"],
         suggestions=[

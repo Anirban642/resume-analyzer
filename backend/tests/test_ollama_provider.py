@@ -8,6 +8,8 @@ from app.schemas.analysis import PrioritizedSuggestion, ResumeAnalysis
 def _sample_report() -> ResumeAnalysis:
     return ResumeAnalysis(
         summary="Solid full-stack profile.",
+        ats_score=78,
+        ats_score_note="Clear project list but lacks quantified metrics.",
         strengths=["Clear project list"],
         gaps=["Missing quantified impact"],
         suggestions=[

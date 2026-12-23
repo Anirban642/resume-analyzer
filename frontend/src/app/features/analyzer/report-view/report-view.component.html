@@ -1,0 +1,93 @@
+<section class="report-toolbar">
+  <div>
+    <p class="mono-label">Marked-Up Proof</p>
+    <h1>Editorial Review Report</h1>
+  </div>
+  <div class="toolbar-actions">
+    <button type="button" class="btn-secondary" (click)="onNewReview()">New Review</button>
+    <button type="button" class="btn-primary" (click)="downloadMarkdown()">Download Markdown</button>
+  </div>
+</section>
+
+<div class="proof-layout">
+  <article class="sheet document-body">
+    <section class="ats-block" aria-label="Estimated ATS readiness score">
+      <div class="ats-score-box">
+        <span class="mono-label">ATS Estimate</span>
+        <strong class="ats-value">{{ report().ats_score }}<span>/100</span></strong>
+      </div>
+      <div class="ats-note">
+        <p>{{ report().ats_score_note }}</p>
+        <small class="mono-label">Editorial estimate based on structure, evidence, and keyword alignment.</small>
+      </div>
+    </section>
+
+    <section class="proof-section">
+      <h2>Summary</h2>
+      <p class="summary-text">{{ report().summary }}</p>
+    </section>
+
+    <section class="proof-section">
+      <h2>Strengths</h2>
+      @if (report().strengths.length > 0) {
+        <ul class="mark-list strengths">
+          @for (item of report().strengths; track item) {
+            <li><mark>{{ item }}</mark></li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No specific strengths noted.</p>
+      }
+    </section>
+
+    <section class="proof-section">
+      <h2>Gaps</h2>
+      @if (report().gaps.length > 0) {
+        <ul class="mark-list gaps">
+          @for (item of report().gaps; track item) {
+            <li>{{ item }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">No major gaps flagged.</p>
+      }
+    </section>
+
+    @if (report().matched_skills.length > 0 || report().missing_skills.length > 0) {
+      <section class="proof-section skills-grid">
+        <div>
+          <h3>Matched Skills</h3>
+          <div class="tag-list">
+            @for (skill of report().matched_skills; track skill) {
+              <span class="tag matched">{{ skill }}</span>
+            }
+          </div>
+        </div>
+        <div>
+          <h3>Missing Skills</h3>
+          <div class="tag-list">
+            @for (skill of report().missing_skills; track skill) {
+              <span class="tag missing">{{ skill }}</span>
+            }
+          </div>
+        </div>
+      </section>
+    }
+  </article>
+
+  <aside class="margin-notes" aria-label="Prioritized revision notes">
+    <p class="mono-label">Margin Notes ({{ report().suggestions.length }})</p>
+    @for (note of report().suggestions; track note.title; let i = $index) {
+      <div class="sheet note-card">
+        <div class="note-head">
+          <span class="note-num">{{ i + 1 }}</span>
+          <span class="mono-label priority" [attr.data-priority]="note.priority">
+            {{ note.priority }}
+          </span>
+        </div>
+        <h3>{{ note.title }}</h3>
+        <p>{{ note.detail }}</p>
+      </div>
+    }
+  </aside>
+</div>
