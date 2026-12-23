@@ -1,17 +1,94 @@
 import httpx
-from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import AppError
 from app.llm.factory import get_analyzer
-from app.schemas.analysis import ResumeAnalysis
+from app.schemas.analysis import (
+    ExtractedRequirement,
+    ExtractedSkill,
+    ResumeAnalysis,
+)
+from app.services.skill_matcher import (
+    check_experience,
+    classify_requirements,
+    detect_contradictions,
+    filter_report_with_classification,
+    load_skill_map,
+)
 
 MAX_RESUME_CHARS = 30_000
-MAX_JD_CHARS = 15_000
-MAX_ATTEMPTS = 2
 
 
-def _validate_text_inputs(resume_text: str, job_description: str | None) -> tuple[str, str | None]:
+def _build_requirements_from_report(
+    report: ResumeAnalysis,
+) -> list[ExtractedRequirement]:
+    """Build a deduplicated requirement list from the report's matched/missing skills."""
+    seen: set[str] = set()
+    requirements: list[ExtractedRequirement] = []
+    for name in [*report.matched_skills, *report.missing_skills]:
+        cleaned = name.strip()
+        key = cleaned.lower()
+        if not cleaned or key in seen:
+            continue
+        seen.add(key)
+        requirements.append(
+            ExtractedRequirement(label=cleaned, tier="must", alternatives=[cleaned])
+        )
+    return requirements
+
+
+def _apply_deterministic_post_processing(
+    report: ResumeAnalysis,
+    resume_text: str,
+    job_description: str | None,
+) -> ResumeAnalysis:
+    """Enforce deterministic classification, experience check, and JD contradictions."""
+    skill_map = load_skill_map()
+
+    if report.classified_skills:
+        requirements = [
+            ExtractedRequirement(
+                label=item.name,
+                tier=item.tier,
+                alternatives=item.alternatives or [item.name],
+            )
+            for item in report.classified_skills
+        ]
+    else:
+        requirements = _build_requirements_from_report(report)
+
+    extracted = [
+        ExtractedSkill(name=s, evidence_quote=s) for s in report.matched_skills if s.strip()
+    ]
+    classified = classify_requirements(extracted, requirements, resume_text, skill_map)
+    filtered = filter_report_with_classification(report, classified, skill_map)
+
+    exp_check = check_experience(resume_text, job_description)
+    contradictions = detect_contradictions(job_description)
+
+    return filtered.model_copy(
+        update={
+            "experience_check": exp_check,
+            "contradictions": contradictions,
+        }
+    )
+
+
+def _map_provider_error(exc: Exception) -> AppError:
+    message = str(exc)
+    if isinstance(exc, httpx.ConnectError):
+        return AppError(503, "ollama_unavailable", "LLM provider is unavailable.")
+    if "429" in message or "rate_limit" in message.lower():
+        return AppError(429, "groq_rate_limit", "Rate limit exceeded. Please try again shortly.")
+    return AppError(502, "analysis_failed", f"Analysis failed: {message}")
+
+
+def run_analysis(
+    resume_text: str,
+    job_description: str | None,
+    settings: Settings,
+) -> ResumeAnalysis:
+    """Validate input, run the configured LLM provider with 1 retry, and apply code rules."""
     cleaned_resume = resume_text.strip()
     if not cleaned_resume:
         raise AppError(
@@ -27,95 +104,18 @@ def _validate_text_inputs(resume_text: str, job_description: str | None) -> tupl
             f"Resume text exceeds the {MAX_RESUME_CHARS:,}-character limit.",
         )
 
-    cleaned_jd = (job_description or "").strip() or None
-    if cleaned_jd and len(cleaned_jd) > MAX_JD_CHARS:
-        raise AppError(
-            400,
-            "job_description_too_long",
-            f"Job description exceeds the {MAX_JD_CHARS:,}-character limit.",
-        )
+    cleaned_jd = job_description.strip() if job_description else None
+    provider = get_analyzer(settings)
 
-    return cleaned_resume, cleaned_jd
-
-
-def _map_provider_error(exc: Exception, settings: Settings) -> AppError:
-    if isinstance(exc, AppError):
-        return exc
-    if isinstance(exc, ValidationError):
-        return AppError(
-            502,
-            "invalid_model_output",
-            "The model returned data that did not match the expected report schema.",
-        )
-    if isinstance(exc, (httpx.TimeoutException, TimeoutError)):
-        return AppError(
-            504,
-            "llm_timeout",
-            "The analysis request timed out. Please try again.",
-        )
-    if isinstance(exc, (httpx.ConnectError, ConnectionError)):
-        return AppError(
-            503,
-            "ollama_unavailable",
-            "Could not connect to Ollama. Make sure Ollama is running locally.",
-        )
-
-    message = str(exc).lower()
-    if "rate limit" in message or "429" in message or "rate_limit" in message:
-        return AppError(
-            429,
-            "groq_rate_limit",
-            "The AI service rate limit was reached. Please wait a moment and try again.",
-        )
-    if (
-        "api key" in message
-        or "api_key" in message
-        or "unauthorized" in message
-        or "401" in message
-    ):
-        return AppError(
-            503,
-            "missing_api_key",
-            "GROQ_API_KEY is missing or invalid on the server.",
-        )
-    if "not found" in message and "model" in message:
-        return AppError(
-            503,
-            "model_not_pulled",
-            f"Ollama model '{settings.ollama_model}' is not available. "
-            f"Run: ollama pull {settings.ollama_model}",
-        )
-    if "connect" in message or "connection refused" in message:
-        return AppError(
-            503,
-            "ollama_unavailable",
-            "Could not connect to Ollama. Make sure Ollama is running locally.",
-        )
-    return AppError(
-        502,
-        "analysis_failed",
-        "Failed to generate the resume analysis. Please try again.",
-    )
-
-
-def run_analysis(
-    resume_text: str,
-    job_description: str | None,
-    settings: Settings,
-) -> ResumeAnalysis:
-    """Validate text bounds, invoke the configured provider, and retry once on failure."""
-    cleaned_resume, cleaned_jd = _validate_text_inputs(resume_text, job_description)
-    analyze_fn = get_analyzer(settings)
-
-    last_error: Exception | None = None
-    for _attempt in range(MAX_ATTEMPTS):
+    last_exc: Exception | None = None
+    for _ in range(2):
         try:
-            return analyze_fn(cleaned_resume, cleaned_jd, settings)
+            report = provider(cleaned_resume, cleaned_jd, settings)
+            return _apply_deterministic_post_processing(report, cleaned_resume, cleaned_jd)
         except AppError:
-            # Configuration errors like missing_api_key should fail immediately without retrying.
             raise
-        except (ValidationError, Exception) as exc:
-            last_error = exc
+        except Exception as exc:
+            last_exc = exc
 
-    assert last_error is not None
-    raise _map_provider_error(last_error, settings) from last_error
+    assert last_exc is not None
+    raise _map_provider_error(last_exc)
