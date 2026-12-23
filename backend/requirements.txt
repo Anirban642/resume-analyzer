@@ -4,5 +4,6 @@ pydantic
 pydantic-settings
 langchain-core
 langchain-ollama
+langchain-groq
 pypdf
 python-multipart

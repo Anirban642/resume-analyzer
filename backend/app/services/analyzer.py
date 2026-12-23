@@ -3,11 +3,12 @@ from pydantic import ValidationError
 
 from app.core.config import Settings
 from app.core.errors import AppError
-from app.llm.ollama_provider import analyze_with_ollama
+from app.llm.factory import get_analyzer
 from app.schemas.analysis import ResumeAnalysis
 
 MAX_RESUME_CHARS = 30_000
 MAX_JD_CHARS = 15_000
+MAX_ATTEMPTS = 2
 
 
 def _validate_text_inputs(resume_text: str, job_description: str | None) -> tuple[str, str | None]:
@@ -37,50 +38,78 @@ def _validate_text_inputs(resume_text: str, job_description: str | None) -> tupl
     return cleaned_resume, cleaned_jd
 
 
+def _map_provider_error(exc: Exception, settings: Settings) -> AppError:
+    if isinstance(exc, AppError):
+        return exc
+    if isinstance(exc, ValidationError):
+        return AppError(
+            502,
+            "invalid_model_output",
+            "The model returned data that did not match the expected report schema.",
+        )
+    if isinstance(exc, (httpx.TimeoutException, TimeoutError)):
+        return AppError(
+            504,
+            "llm_timeout",
+            "The analysis request timed out. Please try again.",
+        )
+    if isinstance(exc, (httpx.ConnectError, ConnectionError)):
+        return AppError(
+            503,
+            "ollama_unavailable",
+            "Could not connect to Ollama. Make sure Ollama is running locally.",
+        )
+
+    message = str(exc).lower()
+    if "rate limit" in message or "429" in message or "rate_limit" in message:
+        return AppError(
+            429,
+            "groq_rate_limit",
+            "The AI service rate limit was reached. Please wait a moment and try again.",
+        )
+    if "api key" in message or "api_key" in message or "unauthorized" in message or "401" in message:
+        return AppError(
+            503,
+            "missing_api_key",
+            "GROQ_API_KEY is missing or invalid on the server.",
+        )
+    if "not found" in message and "model" in message:
+        return AppError(
+            503,
+            "model_not_pulled",
+            f"Ollama model '{settings.ollama_model}' is not available. Run: ollama pull {settings.ollama_model}",
+        )
+    if "connect" in message or "connection refused" in message:
+        return AppError(
+            503,
+            "ollama_unavailable",
+            "Could not connect to Ollama. Make sure Ollama is running locally.",
+        )
+    return AppError(
+        502,
+        "analysis_failed",
+        "Failed to generate the resume analysis. Please try again.",
+    )
+
+
 def run_analysis(
     resume_text: str,
     job_description: str | None,
     settings: Settings,
 ) -> ResumeAnalysis:
-    """Validate text bounds and run structured analysis against the configured provider."""
+    """Validate text bounds, invoke the configured provider, and retry once on failure."""
     cleaned_resume, cleaned_jd = _validate_text_inputs(resume_text, job_description)
+    analyze_fn = get_analyzer(settings)
 
-    try:
-        return analyze_with_ollama(cleaned_resume, cleaned_jd, settings)
-    except ValidationError as exc:
-        raise AppError(
-            502,
-            "invalid_model_output",
-            "The model returned data that did not match the expected report schema.",
-        ) from exc
-    except (httpx.ConnectError, ConnectionError) as exc:
-        raise AppError(
-            503,
-            "ollama_unavailable",
-            "Could not connect to Ollama. Make sure Ollama is running locally.",
-        ) from exc
-    except (httpx.TimeoutException, TimeoutError) as exc:
-        raise AppError(
-            504,
-            "llm_timeout",
-            "The analysis request timed out. Please try again.",
-        ) from exc
-    except Exception as exc:
-        message = str(exc).lower()
-        if "not found" in message and "model" in message:
-            raise AppError(
-                503,
-                "model_not_pulled",
-                f"Ollama model '{settings.ollama_model}' is not available. Run: ollama pull {settings.ollama_model}",
-            ) from exc
-        if "connect" in message or "connection refused" in message:
-            raise AppError(
-                503,
-                "ollama_unavailable",
-                "Could not connect to Ollama. Make sure Ollama is running locally.",
-            ) from exc
-        raise AppError(
-            502,
-            "analysis_failed",
-            "Failed to generate the resume analysis. Please try again.",
-        ) from exc
+    last_error: Exception | None = None
+    for _attempt in range(MAX_ATTEMPTS):
+        try:
+            return analyze_fn(cleaned_resume, cleaned_jd, settings)
+        except AppError:
+            # Configuration errors like missing_api_key should fail immediately without retrying.
+            raise
+        except (ValidationError, Exception) as exc:
+            last_error = exc
+
+    assert last_error is not None
+    raise _map_provider_error(last_error, settings) from last_error
