@@ -318,12 +318,8 @@ def filter_report_with_classification(
         norm = _normalize_whitespace(text)
         return any(_has_whole_word(norm, token) for token in non_missing_tokens)
 
-    cleaned_missing = [
-        item.name for item in classified if item.status == "missing"
-    ]
-    cleaned_matched = [
-        item.name for item in classified if item.status in {"stated", "implied"}
-    ]
+    cleaned_missing = [item.name for item in classified if item.status == "missing"]
+    cleaned_matched = [item.name for item in classified if item.status in {"stated", "implied"}]
     cleaned_gaps = [gap for gap in report.gaps if not _mentions_non_missing(gap)]
 
     met, total, verify_count = compute_must_have_counts(classified)

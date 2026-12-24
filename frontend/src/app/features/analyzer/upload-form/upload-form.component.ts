@@ -75,13 +75,17 @@ export class UploadFormComponent {
         return;
       }
       if (text.length > MAX_RESUME_CHARS) {
-        this.validationError.set(`Resume text exceeds the ${MAX_RESUME_CHARS.toLocaleString()}-character limit.`);
+        this.validationError.set(
+          `Resume text exceeds the ${MAX_RESUME_CHARS.toLocaleString()}-character limit.`,
+        );
         return;
       }
     }
 
     if (this.jobDescription().trim().length > MAX_JD_CHARS) {
-      this.validationError.set(`Job description exceeds the ${MAX_JD_CHARS.toLocaleString()}-character limit.`);
+      this.validationError.set(
+        `Job description exceeds the ${MAX_JD_CHARS.toLocaleString()}-character limit.`,
+      );
       return;
     }
 

@@ -3,20 +3,20 @@
     <div class="ruler-line" aria-hidden="true"></div>
     <p class="mono-label step-label">Step 2 of 3 &middot; Proofing Manuscript</p>
     <h2>Reviewing your resume...</h2>
-    <p>Verifying quotes against resume text, classifying skills, and drafting numbered margin notes.</p>
+    <p>
+      Verifying quotes against resume text, classifying skills, and drafting numbered margin notes.
+    </p>
     <div class="ghost-lines" aria-hidden="true">
-      <div style="width: 82%;"></div>
-      <div style="width: 94%;"></div>
-      <div style="width: 68%;"></div>
+      <div style="width: 82%"></div>
+      <div style="width: 94%"></div>
+      <div style="width: 68%"></div>
     </div>
   </section>
 } @else if (status() === 'success' && report(); as currentReport) {
   <app-report-view [report]="currentReport" (resetRequested)="onReset()" />
 } @else {
   @if (status() === 'error' && errorMessage(); as msg) {
-    <div class="api-error" role="alert">
-      <strong>Analysis failed:</strong> {{ msg }}
-    </div>
+    <div class="api-error" role="alert"><strong>Analysis failed:</strong> {{ msg }}</div>
   }
   <app-upload-form (submitted)="onAnalyze($event)" />
 }

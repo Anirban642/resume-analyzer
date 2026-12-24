@@ -3,11 +3,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, throwError } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
-import {
-  AnalysisSubmission,
-  ApiErrorPayload,
-  ResumeAnalysis,
-} from '../models/analysis.model';
+import { AnalysisSubmission, ApiErrorPayload, ResumeAnalysis } from '../models/analysis.model';
 
 @Injectable({ providedIn: 'root' })
 export class AnalysisApiService {
@@ -32,8 +28,7 @@ export class AnalysisApiService {
       catchError((err: HttpErrorResponse) => {
         const payload = err.error as Partial<ApiErrorPayload> | null;
         const message =
-          payload?.error?.message ??
-          'Unable to reach the analysis server. Please try again.';
+          payload?.error?.message ?? 'Unable to reach the analysis server. Please try again.';
         return throwError(() => new Error(message));
       }),
     );

@@ -12,8 +12,8 @@ describe('AppComponent', () => {
 
     const fixture = TestBed.createComponent(AppComponent);
     fixture.detectChanges();
-    const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')).map(
-      (a) => (a as HTMLElement).textContent?.trim(),
+    const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')).map((a) =>
+      (a as HTMLElement).textContent?.trim(),
     );
     expect(links).toEqual(['Home', 'Analyze', 'About']);
   });

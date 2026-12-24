@@ -27,9 +27,7 @@ describe('MarkdownExportService', () => {
       ],
       strengths: ['Clean layout'],
       gaps: ['No metrics'],
-      suggestions: [
-        { priority: 'high', title: 'Add numbers', detail: 'Include user counts.' },
-      ],
+      suggestions: [{ priority: 'high', title: 'Add numbers', detail: 'Include user counts.' }],
       matched_skills: ['TypeScript'],
       missing_skills: ['Java'],
       classified_skills: [

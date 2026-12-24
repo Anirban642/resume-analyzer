@@ -96,9 +96,7 @@ class ResumeAnalysis(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    summary: str = Field(
-        description="Concise 2-3 sentence editorial overview shown once."
-    )
+    summary: str = Field(description="Concise 2-3 sentence editorial overview shown once.")
     ats_score: int = Field(
         default=0,
         ge=0,
