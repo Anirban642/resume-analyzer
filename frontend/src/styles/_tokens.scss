@@ -1,18 +1,19 @@
 :root {
-  --paper-bg: #F7F8F5;
-  --sheet-bg: #FFFFFF;
-  --tray-bg: #EFEFE9;
-  --ink-primary: #16213A;
-  --ink-secondary: #4A5568;
-  --ink-rule: #D4D7CE;
+  --color-surface-muted: #e8eae3;
+  --paper-bg: #f7f8f5;
+  --sheet-bg: #ffffff;
+  --tray-bg: #efefe9;
+  --ink-primary: #16213a;
+  --ink-secondary: #4a5568;
+  --ink-rule: #d4d7ce;
 
-  --proof-red: #C8321F;
-  --proof-red-tint: #FBECEA;
-  --mark-yellow: #FFE45C;
+  --proof-red: #c8321f;
+  --proof-red-tint: #fbecea;
+  --mark-yellow: #ffe45c;
 
   --font-serif: 'Fraunces', Georgia, serif;
   --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-  --focus-ring: 2px solid #C8321F;
+  --focus-ring: 2px solid #c8321f;
 }
