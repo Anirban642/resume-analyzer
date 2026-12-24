@@ -11,24 +11,78 @@
   </div>
 </section>
 
-<div class="proof-layout">
-  <article class="sheet document-body">
-    <section class="ats-block" aria-label="Estimated ATS readiness score">
-      <div class="ats-score-box">
-        <span class="mono-label">ATS Score</span>
-        <strong class="ats-value">{{ report().ats_score }}<span>/100</span></strong>
-      </div>
-      <div class="ats-note">
-        <p>{{ report().ats_score_note }}</p>
-        <small class="mono-label"
-          >Editorial estimate based on structure, evidence, and keyword alignment.</small
-        >
-      </div>
-    </section>
+<div class="grid-12 report-grid">
+  <!-- Left Status Summary Rail -->
+  <aside class="col-3 tray status-rail" aria-label="Status summary rail">
+    <div class="mono-label">Status Summary</div>
+    <div class="ats-big">
+      <strong>{{ report().ats_score }}</strong>
+      <span>/ 100 ATS</span>
+    </div>
+    @if (report().must_have_total) {
+      <p class="must-have-line">
+        <strong>{{ report().must_have_met ?? 0 }} / {{ report().must_have_total }}</strong> must-have
+        met
+      </p>
+    }
 
+    @if (allSkills().length > 0) {
+      <div class="ruled-top filter-list">
+        <button
+          type="button"
+          class="filter-btn"
+          [class.active]="statusFilter() === 'all'"
+          (click)="setFilter('all')"
+        >
+          <span>All requirements</span>
+          <span>{{ allSkills().length }}</span>
+        </button>
+        <button
+          type="button"
+          class="filter-btn status-stated"
+          [class.active]="statusFilter() === 'stated'"
+          (click)="setFilter('stated')"
+        >
+          <span>Stated</span>
+          <span>{{ statusCounts().stated }}</span>
+        </button>
+        <button
+          type="button"
+          class="filter-btn status-implied"
+          [class.active]="statusFilter() === 'implied'"
+          (click)="setFilter('implied')"
+        >
+          <span>Implied</span>
+          <span>{{ statusCounts().implied }}</span>
+        </button>
+        <button
+          type="button"
+          class="filter-btn status-verify"
+          [class.active]="statusFilter() === 'verify'"
+          (click)="setFilter('verify')"
+        >
+          <span>Verify</span>
+          <span>{{ statusCounts().verify }}</span>
+        </button>
+        <button
+          type="button"
+          class="filter-btn status-missing"
+          [class.active]="statusFilter() === 'missing'"
+          (click)="setFilter('missing')"
+        >
+          <span>Missing</span>
+          <span>{{ statusCounts().missing }}</span>
+        </button>
+      </div>
+    }
+  </aside>
+
+  <!-- Center Report -->
+  <article class="col-6 sheet document-body">
     <section class="proof-section">
       <h2>Summary</h2>
       <p class="summary-text">{{ report().summary }}</p>
+      <p class="muted">{{ report().ats_score_note }}</p>
     </section>
 
     <section class="proof-section">
@@ -59,24 +113,31 @@
       }
     </section>
 
-    @if (report().classified_skills?.length) {
+    @if (allSkills().length > 0) {
       <section class="proof-section">
-        <h2>Skill Verification Ledger</h2>
+        <div class="ledger-title-row">
+          <h2>Skill Verification Ledger</h2>
+          <span class="mono-label">Click a row for evidence</span>
+        </div>
         <ul class="ledger">
-          @for (skill of report().classified_skills; track skill.name) {
-            <li class="ledger-row" [attr.data-status]="skill.status">
-              <div class="ledger-head">
+          @for (skill of filteredSkills(); track skill.name) {
+            <li>
+              <button
+                type="button"
+                class="ledger-row"
+                [class.selected]="activeEvidence()?.name === skill.name"
+                (click)="selectSkill(skill)"
+              >
                 <span class="skill-name">
-                  @if (skill.status === 'verify') {
-                    <span class="mark-verify" aria-hidden="true">?</span>
-                  } @else if (skill.status === 'missing') {
-                    <span class="mark-missing" aria-hidden="true">^</span>
-                  }
                   {{ skill.name }}
+                  @if (skill.tier) {
+                    <span class="mono-label"> · {{ skill.tier }}</span>
+                  }
                 </span>
-                <span class="status-badge mono-label">{{ skill.status }}</span>
-              </div>
-              <p class="skill-note">{{ skill.note }}</p>
+                <span class="status-pill" [class]="'status-pill status-' + skill.status">
+                  {{ skill.status }}
+                </span>
+              </button>
             </li>
           }
         </ul>
@@ -87,7 +148,7 @@
           <h3>Matched Skills</h3>
           <div class="tag-list">
             @for (skill of report().matched_skills; track skill) {
-              <span class="tag matched">{{ skill }}</span>
+              <span class="status-pill status-stated">{{ skill }}</span>
             }
           </div>
         </div>
@@ -95,7 +156,7 @@
           <h3>Missing Skills</h3>
           <div class="tag-list">
             @for (skill of report().missing_skills; track skill) {
-              <span class="tag missing">{{ skill }}</span>
+              <span class="status-pill status-missing">{{ skill }}</span>
             }
           </div>
         </div>
@@ -103,16 +164,41 @@
     }
   </article>
 
-  <aside class="margin-notes" aria-label="Prioritized revision notes">
-    <p class="mono-label">Margin Notes ({{ report().suggestions.length }})</p>
-    @for (note of report().suggestions; track note.title; let i = $index) {
-      <div class="sheet note-card">
-        <div class="note-head">
-          <span class="note-num mono-label">{{ i + 1 }} / {{ note.priority }}</span>
+  <!-- Right Margin Notes & Evidence View -->
+  <aside class="col-3 tray margin-notes" aria-label="Evidence and margin notes">
+    @if (activeEvidence(); as ev) {
+      <div class="sheet evidence-card">
+        <div class="mono-label">Evidence View</div>
+        <div class="evidence-head">
+          <strong>{{ ev.name }}</strong>
+          <span class="status-pill" [class]="'status-pill status-' + ev.status">
+            {{ ev.status }}
+          </span>
         </div>
-        <h3>{{ note.title }}</h3>
-        <p>{{ note.detail }}</p>
+        <p class="evidence-note">{{ ev.note }}</p>
       </div>
     }
+
+    @if (report().contradictions?.length) {
+      <div class="ruled-top">
+        <div class="mono-label">Contradictions</div>
+        @for (c of report().contradictions ?? []; track c.topic) {
+          <p class="contradiction-item">
+            <strong>{{ c.topic }}:</strong> {{ c.detail }}
+          </p>
+        }
+      </div>
+    }
+
+    <div class="ruled-top">
+      <p class="mono-label">Margin Notes ({{ report().suggestions.length }})</p>
+      @for (note of report().suggestions; track note.title; let i = $index) {
+        <div class="sheet note-card">
+          <div class="note-num mono-label">{{ i + 1 }} / {{ note.priority }}</div>
+          <h3>{{ note.title }}</h3>
+          <p>{{ note.detail }}</p>
+        </div>
+      }
+    </div>
   </aside>
 </div>

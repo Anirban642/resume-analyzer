@@ -54,6 +54,94 @@ textarea:focus-visible {
   border: 1px solid var(--ink-rule);
 }
 
+.tray {
+  background: var(--tray-bg);
+  border: 1px solid var(--ink-rule);
+  padding: 1.15rem;
+}
+
+.grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.col-12 {
+  grid-column: span 12;
+}
+.col-8 {
+  grid-column: span 8;
+}
+.col-7 {
+  grid-column: span 7;
+}
+.col-6 {
+  grid-column: span 6;
+}
+.col-5 {
+  grid-column: span 5;
+}
+.col-4 {
+  grid-column: span 4;
+}
+.col-3 {
+  grid-column: span 3;
+}
+
+@media (max-width: 1024px) {
+  .col-8,
+  .col-7,
+  .col-6,
+  .col-5,
+  .col-4,
+  .col-3 {
+    grid-column: span 12;
+  }
+}
+
+.ruled-top {
+  border-top: 1px solid var(--ink-rule);
+  padding-top: 0.9rem;
+  margin-top: 0.9rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 0.22rem 0.55rem;
+  border: 1px solid transparent;
+}
+
+.status-stated {
+  background: #e7f4ec;
+  color: #175c36;
+  border-color: #b7dec6;
+}
+
+.status-implied {
+  background: #fdf5d7;
+  color: #6e5200;
+  border-color: #ead793;
+}
+
+.status-verify {
+  background: #e9eff8;
+  color: #1d4478;
+  border-color: #b9cde6;
+}
+
+.status-missing {
+  background: #fbecea;
+  color: #a12516;
+  border-color: #e9b9b3;
+}
+
 /* Primary button: rubber stamp */
 .btn-primary {
   display: inline-flex;

@@ -1,0 +1,71 @@
+<section class="desk-wrap" aria-label="Analyzing resume progress">
+  <div class="grid-12">
+    <div class="col-8">
+      <div class="desk-head">
+        <div>
+          <div class="mono-label">Proofreading Desk (Live SSE events)</div>
+          <h2>{{ errorMessage() ? 'Analysis paused' : 'Inspecting your resume…' }}</h2>
+        </div>
+        <div class="mono-label">
+          Elapsed: <strong class="elapsed-val">{{ formattedElapsed }}</strong>
+        </div>
+      </div>
+
+      <div class="proof-sheet" aria-live="polite">
+        @if (!errorMessage()) {
+          <div class="scan-ruler" aria-hidden="true"></div>
+        }
+        @for (stage of stages(); track stage.id) {
+          <div class="proof-line" [class.done]="stage.status === 'done'">
+            <span class="proof-stamp">{{ stage.status }}</span>
+            <span>{{ stage.label }}</span>
+            @if (stage.message) {
+              <span class="stage-msg">— {{ stage.message }}</span>
+            }
+          </div>
+        }
+      </div>
+
+      <p class="wakeup-note">
+        <strong>Note:</strong> If the free backend server is waking up, the first event may take
+        20–40 seconds. Every stage above is driven by real server events — never a fake timer.
+      </p>
+    </div>
+
+    <aside class="col-4 sheet stage-rail">
+      <div class="mono-label rail-title">Stages</div>
+      @for (stage of stages(); track stage.id) {
+        <div class="stage-item">
+          <span
+            class="stage-dot"
+            [class.done]="stage.status === 'done'"
+            [class.active]="stage.status === 'active'"
+          ></span>
+          <div>
+            <strong>{{ stage.label }}</strong>
+            <div class="mono-label">{{ stage.status }}</div>
+          </div>
+        </div>
+      }
+
+      @if (errorMessage()) {
+        <div class="error-box" role="alert">
+          <div class="mono-label">Error</div>
+          <p>{{ errorMessage() }}</p>
+        </div>
+      } @else {
+        <div class="ruled-top">
+          <div class="mono-label">Status tip</div>
+          <p class="tip-copy">{{ tipText() }}</p>
+        </div>
+      }
+
+      <div class="desk-actions">
+        <button type="button" class="btn-secondary" (click)="cancelRequested.emit()">Cancel</button>
+        @if (errorMessage()) {
+          <button type="button" class="btn-primary" (click)="retryRequested.emit()">Retry</button>
+        }
+      </div>
+    </aside>
+  </div>
+</section>

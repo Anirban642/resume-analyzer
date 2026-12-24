@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resume Analyzer — Editorial Expansion Preview</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --color-surface-muted: #e8eae3;
+      --paper-bg: #f7f8f5;
+      --sheet-bg: #ffffff;
+      --tray-bg: #efefe9;
+      --ink-primary: #16213a;
+      --ink-secondary: #4a5568;
+      --ink-rule: #d4d7ce;
+      --proof-red: #c8321f;
+      --proof-red-tint: #fbecea;
+      --mark-yellow: #ffe45c;
+      --status-stated-bg: #e7f4ec;
+      --status-stated-ink: #175c36;
+      --status-implied-bg: #fdf5d7;
+      --status-implied-ink: #6e5200;
+      --status-verify-bg: #e9eff8;
+      --status-verify-ink: #1d4478;
+      --status-missing-bg: #fbecea;
+      --status-missing-ink: #a12516;
+      --font-serif: 'Fraunces', Georgia, serif;
+      --font-sans: 'IBM Plex Sans', system-ui, -apple-system, sans-serif;
+      --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+      --focus-ring: 2px solid #c8321f;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--paper-bg);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      line-height: 1.18;
+      letter-spacing: -0.015em;
+      margin: 0 0 0.5rem;
+      color: var(--ink-primary);
+    }
+
+    p { margin: 0 0 0.85rem; max-width: 65ch; }
+
+    button:focus-visible, a:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .mono-label {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--ink-secondary);
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* Preview Switcher Top Bar */
+    .preview-bar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: var(--ink-primary);
+      color: #fff;
+      border-bottom: 2px solid var(--proof-red);
+      padding: 0.5rem 0;
+    }
+
+    .preview-bar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .preview-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+    }
+
+    .preview-tab {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      padding: 0.35rem 0.75rem;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: transparent;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .preview-tab.active {
+      background: var(--proof-red);
+      border-color: var(--proof-red);
+    }
+
+    /* Shared Site Header */
+    .site-header {
+      background: var(--sheet-bg);
+      border-bottom: 1px solid var(--ink-rule);
+    }
+
+    .site-header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.85rem 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: baseline;
+      gap: 0.6rem;
+      text-decoration: none;
+      color: var(--ink-primary);
+    }
+
+    .brand-title {
+      font-family: var(--font-serif);
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--proof-red);
+      border: 1px solid var(--proof-red);
+      padding: 0.1rem 0.35rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .site-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.15rem;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+    }
+
+    .site-nav a {
+      text-decoration: none;
+      padding-bottom: 0.15rem;
+      border-bottom: 2px solid transparent;
+    }
+
+    .site-nav a.active {
+      color: var(--ink-primary);
+      font-weight: 600;
+      border-bottom-color: var(--proof-red);
+    }
+
+    /* 12-col Grid */
+    .grid-12 {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      gap: 1.25rem;
+    }
+
+    .col-12 { grid-column: span 12; }
+    .col-8 { grid-column: span 8; }
+    .col-7 { grid-column: span 7; }
+    .col-6 { grid-column: span 6; }
+    .col-5 { grid-column: span 5; }
+    .col-4 { grid-column: span 4; }
+    .col-3 { grid-column: span 3; }
+
+    @media (max-width: 1024px) {
+      .col-8, .col-7, .col-6, .col-5, .col-4, .col-3 {
+        grid-column: span 12;
+      }
+    }
+
+    .sheet {
+      background: var(--sheet-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 1.35rem;
+    }
+
+    .tray {
+      background: var(--tray-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 1.15rem;
+    }
+
+    .ruled-top {
+      border-top: 1px solid var(--ink-rule);
+      padding-top: 0.9rem;
+      margin-top: 0.9rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--proof-red);
+      color: #fff;
+      border: 1px solid var(--proof-red);
+      padding: 0.65rem 1.2rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--sheet-bg);
+      color: var(--ink-primary);
+      border: 1px solid var(--ink-primary);
+      padding: 0.62rem 1.15rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.22rem 0.55rem;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+
+    .status-stated { background: var(--status-stated-bg); color: var(--status-stated-ink); border-color: #b7dec6; }
+    .status-implied { background: var(--status-implied-bg); color: var(--status-implied-ink); border-color: #ead793; }
+    .status-verify { background: var(--status-verify-bg); color: var(--status-verify-ink); border-color: #b9cde6; }
+    .status-missing { background: var(--status-missing-bg); color: var(--status-missing-ink); border-color: #e9b9b3; }
+
+    .view { display: none; padding: 1.75rem 0 3rem; }
+    .view.active { display: block; }
+
+    .margin-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--proof-red);
+      margin-right: 0.5rem;
+    }
+
+    .mark-hl {
+      background: var(--mark-yellow);
+      padding: 0.05rem 0.2rem;
+    }
+
+    /* Analyze inputs */
+    .editor-area {
+      width: 100%;
+      min-height: 290px;
+      border: 1px solid var(--ink-rule);
+      background: var(--paper-bg);
+      padding: 0.85rem;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--ink-primary);
+      resize: vertical;
+    }
+
+    /* Report table rows */
+    .req-row {
+      display: grid;
+      grid-template-columns: 1.8rem 1.4fr 0.9fr 1fr;
+      gap: 0.75rem;
+      align-items: center;
+      padding: 0.7rem 0.6rem;
+      border-bottom: 1px solid var(--ink-rule);
+    }
+
+    .req-row.selected {
+      background: var(--tray-bg);
+      border-left: 3px solid var(--proof-red);
+    }
+
+    @media (max-width: 640px) {
+      .req-row {
+        grid-template-columns: 1fr auto;
+      }
+      .req-row .hide-sm { display: none; }
+    }
+
+    /* Analysing Desk */
+    .desk-wrap {
+      background: var(--tray-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 2rem;
+    }
+
+    .proof-sheet {
+      position: relative;
+      background: var(--sheet-bg);
+      border: 1px solid var(--ink-rule);
+      padding: 2rem;
+      min-height: 360px;
+      overflow: hidden;
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 27px,
+        rgba(212, 215, 206, 0.45) 28px
+      );
+    }
+
+    .scan-ruler {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 3px;
+      background: var(--proof-red);
+      box-shadow: 0 4px 18px rgba(200, 50, 31, 0.35);
+      animation: scanDesk 4.5s ease-in-out infinite;
+    }
+
+    @keyframes scanDesk {
+      0% { transform: translateY(20px); }
+      50% { transform: translateY(310px); }
+      100% { transform: translateY(20px); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .scan-ruler {
+        animation: none;
+        transform: translateY(140px);
+      }
+    }
+
+    .proof-line {
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      color: var(--ink-secondary);
+      margin-bottom: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .proof-stamp {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--proof-red);
+      border: 1px solid var(--proof-red);
+      padding: 0.08rem 0.35rem;
+      text-transform: uppercase;
+    }
+
+    .stage-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      padding: 0.55rem 0;
+      border-bottom: 1px dashed var(--ink-rule);
+      font-size: 0.88rem;
+    }
+
+    .stage-dot {
+      width: 14px;
+      height: 14px;
+      margin-top: 0.2rem;
+      border: 1.5px solid var(--ink-rule);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .stage-dot.done { background: var(--status-stated-ink); border-color: var(--status-stated-ink); }
+    .stage-dot.active { background: var(--proof-red); border-color: var(--proof-red); }
+  </style>
+</head>
+<body>
+  <!-- Preview Navigation Bar -->
+  <div class="preview-bar">
+    <div class="container preview-bar-inner">
+      <div class="mono-label" style="color:#fff;">Phase 1 Design Preview — Resume Analyzer Editorial Expansion</div>
+      <div class="preview-tabs" role="tablist" aria-label="Preview screens">
+        <button class="preview-tab active" data-view="home" role="tab" aria-selected="true">1. Home</button>
+        <button class="preview-tab" data-view="analyze" role="tab" aria-selected="false">2. Analyze</button>
+        <button class="preview-tab" data-view="report" role="tab" aria-selected="false">3. Report &amp; Evidence</button>
+        <button class="preview-tab" data-view="analyzing" role="tab" aria-selected="false">4. Analysing Screen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Shared Site Header -->
+  <header class="site-header">
+    <div class="container site-header-inner">
+      <a class="brand" href="#home" data-view-link="home">
+        <span class="brand-title">Resume Analyzer</span>
+        <span class="brand-mark">Proof Desk</span>
+      </a>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#home" class="active" data-view-link="home">Home</a>
+        <a href="#analyze" data-view-link="analyze">Analyze</a>
+        <a href="#report" data-view-link="report">Report</a>
+        <a href="#improve" onclick="return false;">Improve</a>
+        <a href="#interview" onclick="return false;">Interview</a>
+        <a href="#roadmap" onclick="return false;">Roadmap</a>
+        <a href="#compare" onclick="return false;">Compare</a>
+        <a href="#cover-letter" onclick="return false;">Cover Letter</a>
+        <a href="#history" onclick="return false;">History</a>
+        <a href="#how" onclick="return false;">How it works</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- 1. HOME -->
+    <section id="view-home" class="view active" aria-label="Home preview">
+      <div class="grid-12">
+        <div class="col-7 sheet">
+          <div class="mono-label" style="margin-bottom:0.5rem;">01 / Evidence-based resume checking</div>
+          <h1 style="font-size:2.6rem;">Read your resume like a proofreader, not a black box.</h1>
+          <p style="font-size:1.05rem; color:var(--ink-secondary); margin-top:0.8rem;">
+            Compare your resume against any job description. Every requirement is classified once as
+            <strong>stated</strong>, <strong>implied</strong>, <strong>verify</strong>, or <strong>missing</strong>
+            with the exact line from your resume quoted as evidence.
+          </p>
+          <div style="display:flex; flex-wrap:wrap; gap:0.75rem; margin:1.3rem 0;">
+            <button class="btn-primary" data-view-link="analyze">Analyze my resume</button>
+            <button class="btn-secondary" data-view-link="report">Try a sample resume (no LLM call)</button>
+          </div>
+          <div class="ruled-top" style="display:grid; grid-template-columns:repeat(3,1fr); gap:1rem;">
+            <div>
+              <div class="mono-label">Rule 01</div>
+              <strong>No invented facts</strong>
+              <p style="font-size:0.85rem; color:var(--ink-secondary); margin-top:0.2rem;">Only stated and implied skills are used in rewrites and cover letters.</p>
+            </div>
+            <div>
+              <div class="mono-label">Rule 02</div>
+              <strong>No accounts required</strong>
+              <p style="font-size:0.85rem; color:var(--ink-secondary); margin-top:0.2rem;">Opt-in history stays in this browser only, with delete controls.</p>
+            </div>
+            <div>
+              <div class="mono-label">Rule 03</div>
+              <strong>Click-to-run AI</strong>
+              <p style="font-size:0.85rem; color:var(--ink-secondary); margin-top:0.2rem;">AI features run only when you click, protecting your free quota.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-5 tray">
+          <div class="mono-label" style="margin-bottom:0.6rem;">Live Sample Report Preview — Fictional Candidate</div>
+          <div class="sheet" style="padding:1rem;">
+            <div style="display:flex; justify-content:space-between; align-items:baseline; border-bottom:1px solid var(--ink-rule); padding-bottom:0.6rem; margin-bottom:0.6rem;">
+              <div>
+                <strong style="font-family:var(--font-serif); font-size:1.1rem;">Full-Stack AI Engineer</strong>
+                <div class="mono-label">Maya Lin · Sample Resume</div>
+              </div>
+              <span class="status-pill status-stated">8 / 12 met</span>
+            </div>
+            <div class="req-row" style="grid-template-columns:1fr auto; padding:0.45rem 0;">
+              <span><strong>FastAPI</strong> <span class="mono-label">· must</span></span>
+              <span class="status-pill status-stated">stated</span>
+            </div>
+            <div class="req-row" style="grid-template-columns:1fr auto; padding:0.45rem 0;">
+              <span><strong>HTML5 / CSS3</strong> <span class="mono-label">· must</span></span>
+              <span class="status-pill status-implied">implied</span>
+            </div>
+            <div class="req-row" style="grid-template-columns:1fr auto; padding:0.45rem 0;">
+              <span><strong>Authentication</strong> <span class="mono-label">· must</span></span>
+              <span class="status-pill status-verify">verify</span>
+            </div>
+            <div class="req-row" style="grid-template-columns:1fr auto; padding:0.45rem 0; border-bottom:none;">
+              <span><strong>Kubernetes</strong> <span class="mono-label">· good</span></span>
+              <span class="status-pill status-missing">missing</span>
+            </div>
+          </div>
+          <div style="margin-top:1rem;">
+            <div class="mono-label" style="margin-bottom:0.45rem;">Status Legend</div>
+            <div style="display:flex; flex-wrap:wrap; gap:0.45rem;">
+              <span class="status-pill status-stated">stated</span>
+              <span class="status-pill status-implied">implied</span>
+              <span class="status-pill status-verify">verify</span>
+              <span class="status-pill status-missing">missing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ANALYZE -->
+    <section id="view-analyze" class="view" aria-label="Analyze preview">
+      <div class="grid-12">
+        <div class="col-12" style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:1rem; margin-bottom:0.25rem;">
+          <div>
+            <div class="mono-label">02 / Proofreading intake</div>
+            <h1 style="font-size:2rem; margin:0;">Resume &amp; Job Description</h1>
+          </div>
+          <div style="display:flex; gap:0.65rem;">
+            <button class="btn-secondary" data-view-link="report">Load sample</button>
+            <button class="btn-primary" data-view-link="analyzing">Run analysis</button>
+          </div>
+        </div>
+
+        <div class="col-5 sheet">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+            <label for="resume-input" class="mono-label">Your Resume (PDF or paste)</label>
+            <button class="btn-secondary" style="padding:0.25rem 0.6rem; font-size:0.7rem;">Upload PDF</button>
+          </div>
+          <textarea id="resume-input" class="editor-area" aria-label="Resume text">Software Engineer with under 1 year of work experience.
+Skills: Python, SQL, TypeScript, JavaScript, FastAPI, React, REST APIs, PostgreSQL, Docker, RAG, LLM APIs, LangGraph.
+
+Built an internal document Q&amp;A service using FastAPI, PostgreSQL, and RAG pipelines with Docker deployment.</textarea>
+        </div>
+
+        <div class="col-4 sheet">
+          <label for="jd-input" class="mono-label" style="display:block; margin-bottom:0.5rem;">Target Job Description</label>
+          <textarea id="jd-input" class="editor-area" aria-label="Job description text">Must have: TypeScript, Python, REST API, LLM APIs, RAG, Docker, Django or FastAPI, PostgreSQL or MySQL, HTML5, CSS3, Responsive design, Authentication.
+Good to have: Kubernetes, AWS, CI/CD, Redis, pytest.</textarea>
+        </div>
+
+        <aside class="col-3 tray">
+          <div class="mono-label" style="margin-bottom:0.5rem;">Checklist before you run</div>
+          <ul style="padding-left:1.1rem; font-size:0.88rem; margin:0 0 1rem;">
+            <li>Keep section headings clear (Skills, Experience, Projects).</li>
+            <li>Paste the full job requirements, including “good to have”.</li>
+            <li>No resume text is written to server logs.</li>
+          </ul>
+          <div class="ruled-top">
+            <div class="mono-label" style="margin-bottom:0.4rem;">What you will get</div>
+            <div style="font-size:0.86rem; color:var(--ink-secondary);">
+              Every requirement appears exactly once with status, tier, and exact resume quote when found.
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 3. REPORT & EVIDENCE -->
+    <section id="view-report" class="view" aria-label="Report preview">
+      <div class="grid-12">
+        <!-- Left Rail -->
+        <aside class="col-3 tray">
+          <div class="mono-label" style="margin-bottom:0.5rem;">Status Summary Rail</div>
+          <div style="font-family:var(--font-serif); font-size:2rem; font-weight:700;">8 <span style="font-size:1rem; color:var(--ink-secondary);">/ 12 must-have</span></div>
+          <div class="ruled-top" style="display:flex; flex-direction:column; gap:0.45rem;">
+            <button class="status-pill status-stated" style="justify-content:space-between;"><span>Stated</span><span>6</span></button>
+            <button class="status-pill status-implied" style="justify-content:space-between;"><span>Implied</span><span>2</span></button>
+            <button class="status-pill status-verify" style="justify-content:space-between;"><span>Verify</span><span>2</span></button>
+            <button class="status-pill status-missing" style="justify-content:space-between;"><span>Missing</span><span>2</span></button>
+          </div>
+          <div class="ruled-top">
+            <div class="mono-label">Next Actions</div>
+            <div style="display:flex; flex-direction:column; gap:0.4rem; margin-top:0.5rem;">
+              <button class="btn-secondary" style="font-size:0.72rem; padding:0.45rem 0.65rem;" onclick="return false;">Rewrite bullets</button>
+              <button class="btn-secondary" style="font-size:0.72rem; padding:0.45rem 0.65rem;" onclick="return false;">Draft cover letter</button>
+              <button class="btn-secondary" style="font-size:0.72rem; padding:0.45rem 0.65rem;" onclick="return false;">Build study roadmap</button>
+            </div>
+          </div>
+        </aside>
+
+        <!-- Center Report -->
+        <div class="col-6 sheet">
+          <div style="display:flex; justify-content:space-between; align-items:baseline; margin-bottom:0.85rem;">
+            <div>
+              <div class="mono-label">03 / Proofed Report</div>
+              <h1 style="font-size:1.75rem; margin:0;">Requirement Matrix</h1>
+            </div>
+            <span class="mono-label">Click any status for evidence</span>
+          </div>
+
+          <div class="req-row selected" onclick="selectEvidence('TypeScript', 'stated', 'Skills: Python, SQL, TypeScript, JavaScript, FastAPI, React...', 'Found verbatim in the Skills line.')">
+            <span class="margin-num">01</span>
+            <strong>TypeScript</strong>
+            <span class="mono-label hide-sm">must</span>
+            <span class="status-pill status-stated">stated</span>
+          </div>
+          <div class="req-row" onclick="selectEvidence('HTML5', 'implied', 'Skills: ..., React, ...', 'Implied from React web UI experience; consider stating HTML5 explicitly if accurate.')">
+            <span class="margin-num">02</span>
+            <strong>HTML5</strong>
+            <span class="mono-label hide-sm">must</span>
+            <span class="status-pill status-implied">implied</span>
+          </div>
+          <div class="req-row" onclick="selectEvidence('Authentication', 'verify', 'No direct quote found.', 'Not stated in resume. Verify if you have experience implementing auth flows.')">
+            <span class="margin-num">03</span>
+            <strong>Authentication</strong>
+            <span class="mono-label hide-sm">must</span>
+            <span class="status-pill status-verify">verify</span>
+          </div>
+          <div class="req-row" onclick="selectEvidence('Kubernetes', 'missing', 'No matching skill in resume.', 'Listed as good-to-have. Added to your Roadmap candidates.')">
+            <span class="margin-num">04</span>
+            <strong>Kubernetes</strong>
+            <span class="mono-label hide-sm">good</span>
+            <span class="status-pill status-missing">missing</span>
+          </div>
+        </div>
+
+        <!-- Right Margin Notes / Evidence -->
+        <aside class="col-3 tray">
+          <div class="mono-label" style="margin-bottom:0.5rem;">Evidence Margin Note</div>
+          <div class="sheet" style="padding:0.95rem;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <strong id="ev-title">TypeScript</strong>
+              <span id="ev-badge" class="status-pill status-stated">stated</span>
+            </div>
+            <div class="mono-label" style="margin-bottom:0.25rem;">Resume Line</div>
+            <p id="ev-quote" style="font-family:var(--font-mono); font-size:0.78rem; margin-bottom:0.75rem;">
+              <span class="mark-hl">Skills: Python, SQL, TypeScript, JavaScript, FastAPI, React...</span>
+            </p>
+            <div class="mono-label" style="margin-bottom:0.25rem;">Note</div>
+            <p id="ev-note" style="font-size:0.84rem; color:var(--ink-secondary); margin:0;">
+              Found verbatim in the Skills line.
+            </p>
+          </div>
+          <div class="ruled-top">
+            <div class="mono-label">Contradictions</div>
+            <p style="font-size:0.83rem; color:var(--proof-red); margin:0.35rem 0 0;">
+              Job says “entry level” and “3+ years experience”. Confirm scope before applying.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 4. ANALYSING SCREEN -->
+    <section id="view-analyzing" class="view" aria-label="Analysing screen preview">
+      <div class="desk-wrap">
+        <div class="grid-12">
+          <div class="col-8">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.75rem; flex-wrap:wrap; gap:0.5rem;">
+              <div>
+                <div class="mono-label">04 / Proofreading Desk (SSE progress events)</div>
+                <h1 style="font-size:1.75rem; margin:0;">Inspecting your resume…</h1>
+              </div>
+              <div class="mono-label">Elapsed: <strong id="elapsed-time" style="color:var(--ink-primary);">00:04</strong></div>
+            </div>
+
+            <div class="proof-sheet" aria-live="polite">
+              <div class="scan-ruler" aria-hidden="true"></div>
+              <div class="proof-line"><span class="proof-stamp">STATED</span> Python, TypeScript, FastAPI, React, PostgreSQL, Docker, RAG, LLM APIs</div>
+              <div class="proof-line"><span class="proof-stamp">IMPLIED</span> HTML5, CSS3 (inferred from React)</div>
+              <div class="proof-line"><span class="proof-stamp">VERIFY</span> Authentication, Authorization, Responsive design</div>
+              <div class="proof-line"><span class="proof-stamp">CHECK</span> Comparing experience years against job posting…</div>
+            </div>
+
+            <p style="font-size:0.84rem; color:var(--ink-secondary); margin-top:0.85rem;">
+              <strong>Note:</strong> If the free backend server is waking up, the first step may take 20–40 seconds.
+              Progress below is driven by real server events — never a fake timer.
+            </p>
+          </div>
+
+          <aside class="col-4 sheet">
+            <div class="mono-label" style="margin-bottom:0.6rem;">Stages</div>
+            <div class="stage-item"><span class="stage-dot done"></span><div><strong>Reading file</strong><div class="mono-label">done</div></div></div>
+            <div class="stage-item"><span class="stage-dot done"></span><div><strong>Extracting skills</strong><div class="mono-label">done</div></div></div>
+            <div class="stage-item"><span class="stage-dot active"></span><div><strong>Reading job description</strong><div class="mono-label">in progress</div></div></div>
+            <div class="stage-item"><span class="stage-dot"></span><div><strong>Matching requirements</strong><div class="mono-label">pending</div></div></div>
+            <div class="stage-item" style="border-bottom:none;"><span class="stage-dot"></span><div><strong>Writing report</strong><div class="mono-label">pending</div></div></div>
+
+            <div class="ruled-top">
+              <div class="mono-label" style="margin-bottom:0.35rem;">Tip while you wait</div>
+              <p style="font-size:0.84rem; color:var(--ink-secondary); margin:0;">
+                <strong>Implied</strong> means the skill is strongly suggested by another tool you listed — e.g. React implies HTML5 and CSS3.
+              </p>
+            </div>
+
+            <div style="display:flex; gap:0.5rem; margin-top:1.1rem;">
+              <button class="btn-secondary" data-view-link="analyze">Cancel</button>
+              <button class="btn-primary" data-view-link="report">View report</button>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    function showView(name) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      const target = document.getElementById('view-' + name);
+      if (target) target.classList.add('active');
+
+      document.querySelectorAll('.preview-tab').forEach(tab => {
+        const active = tab.dataset.view === name;
+        tab.classList.toggle('active', active);
+        tab.setAttribute('aria-selected', String(active));
+      });
+
+      document.querySelectorAll('.site-nav a[data-view-link]').forEach(link => {
+        link.classList.toggle('active', link.dataset.viewLink === name);
+      });
+    }
+
+    document.querySelectorAll('[data-view], [data-view-link]').forEach(el => {
+      el.addEventListener('click', (e) => {
+        const name = el.dataset.view || el.dataset.viewLink;
+        if (name) {
+          e.preventDefault();
+          showView(name);
+        }
+      });
+    });
+
+    function selectEvidence(title, status, quote, note) {
+      document.getElementById('ev-title').textContent = title;
+      const badge = document.getElementById('ev-badge');
+      badge.textContent = status;
+      badge.className = 'status-pill status-' + status;
+      document.getElementById('ev-quote').innerHTML = '<span class="mark-hl">' + quote + '</span>';
+      document.getElementById('ev-note').textContent = note;
+      document.querySelectorAll('#view-report .req-row').forEach(r => r.classList.remove('selected'));
+      if (window.event && window.event.currentTarget) {
+        window.event.currentTarget.classList.add('selected');
+      }
+    }
+  </script>
+</body>
+</html>

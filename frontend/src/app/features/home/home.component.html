@@ -1,40 +1,97 @@
-<section class="hero sheet">
-  <span class="mono-label">Editorial Proof Desk</span>
-  <h1>Submit your resume for a marked-up editorial review.</h1>
-  <p class="lead">
-    Upload a PDF or paste plain text, optionally include a target job description, and receive a
-    verified skill ledger, estimated ATS readiness score, highlighted strengths, and numbered margin
-    notes.
-  </p>
-  <div class="actions">
-    <a routerLink="/analyze" class="btn-primary">Proof Resume</a>
-    <a routerLink="/about" class="btn-secondary">How It Works</a>
-  </div>
-</section>
+<div class="grid-12 home-grid">
+  <section class="col-7 sheet hero-sheet">
+    <div class="mono-label">01 / Evidence-based resume checking</div>
+    <h1>Read your resume like a proofreader, not a black box.</h1>
+    <p class="hero-lead">
+      Compare your resume against any job description. Every requirement is classified once as
+      <strong>stated</strong>, <strong>implied</strong>, <strong>verify</strong>, or
+      <strong>missing</strong> with the exact line from your resume quoted as evidence.
+    </p>
+    <div class="hero-actions">
+      <a routerLink="/analyze" class="btn-primary">Analyze my resume</a>
+      <button type="button" class="btn-secondary" (click)="openSample()">
+        Try a sample resume (no LLM call)
+      </button>
+    </div>
 
-<section class="outline">
-  <article class="outline-item sheet">
-    <span class="mono-label">01 / Input</span>
-    <h2>PDF or plain text</h2>
-    <p>
-      Accepts text-based PDFs up to 5 MB and 10 pages, or directly pasted resume text up to 30,000
-      characters.
-    </p>
-  </article>
-  <article class="outline-item sheet">
-    <span class="mono-label">02 / Verification</span>
-    <h2>Deterministic skill check</h2>
-    <p>
-      Skills are verified against exact resume quotes and classified as stated, implied, verify, or
-      missing.
-    </p>
-  </article>
-  <article class="outline-item sheet">
-    <span class="mono-label">03 / Export</span>
-    <h2>Downloadable proof</h2>
-    <p>
-      Save the complete editorial report as clean Markdown so you can work through every revision
-      note offline.
-    </p>
-  </article>
-</section>
+    <div class="ruled-top rules-grid">
+      <div>
+        <div class="mono-label">Rule 01</div>
+        <strong>No invented facts</strong>
+        <p class="rule-copy">Only stated and implied skills are used in rewrites and cover letters.</p>
+      </div>
+      <div>
+        <div class="mono-label">Rule 02</div>
+        <strong>No accounts required</strong>
+        <p class="rule-copy">Opt-in history stays in this browser only, with delete controls.</p>
+      </div>
+      <div>
+        <div class="mono-label">Rule 03</div>
+        <strong>Click-to-run AI</strong>
+        <p class="rule-copy">AI features run only when you click, protecting your free quota.</p>
+      </div>
+    </div>
+  </section>
+
+  <aside class="col-5 tray">
+    <div class="mono-label preview-eyebrow">Live Sample Report Preview — Fictional Candidate</div>
+    <div class="sheet preview-card">
+      <div class="preview-head">
+        <div>
+          <strong class="preview-title">Full-Stack AI Engineer</strong>
+          <div class="mono-label">Maya Lin · Sample Resume</div>
+        </div>
+        <span class="status-pill status-stated">
+          {{ sampleReport.must_have_met }} / {{ sampleReport.must_have_total }} met
+        </span>
+      </div>
+      @for (item of (sampleReport.classified_skills ?? []).slice(0, 5); track item.name) {
+        <div class="preview-row">
+          <span>
+            <strong>{{ item.name }}</strong>
+            <span class="mono-label"> · {{ item.tier }}</span>
+          </span>
+          <span class="status-pill" [class]="'status-pill status-' + item.status">
+            {{ item.status }}
+          </span>
+        </div>
+      }
+    </div>
+
+    <div class="legend-block">
+      <div class="mono-label">Status Legend</div>
+      <div class="legend-pills">
+        <span class="status-pill status-stated">stated</span>
+        <span class="status-pill status-implied">implied</span>
+        <span class="status-pill status-verify">verify</span>
+        <span class="status-pill status-missing">missing</span>
+      </div>
+    </div>
+  </aside>
+
+  @if (showSample()) {
+    <section class="col-12 sheet sample-drawer" aria-label="Full precomputed sample report">
+      <div class="sample-header">
+        <div>
+          <div class="mono-label">Precomputed Demo — No LLM Call</div>
+          <h2>Maya Lin · Sample Analysis Report</h2>
+        </div>
+        <button type="button" class="btn-secondary" (click)="closeSample()">Close preview</button>
+      </div>
+      <p>{{ sampleReport.summary }}</p>
+      <div class="sample-skills">
+        @for (item of sampleReport.classified_skills ?? []; track item.name) {
+          <div class="preview-row">
+            <div>
+              <strong>{{ item.name }}</strong>
+              <div class="sample-note">{{ item.note }}</div>
+            </div>
+            <span class="status-pill" [class]="'status-pill status-' + item.status">
+              {{ item.status }}
+            </span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

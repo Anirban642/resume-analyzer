@@ -1,15 +1,39 @@
 <header class="masthead">
   <div class="container masthead-inner">
-    <a routerLink="/" class="brand">
+    <a routerLink="/" class="brand" (click)="closeMenu()">
       <span class="brand-title">Resume Proof</span>
       <span class="mono-label">DOC NO. 01</span>
     </a>
-    <nav aria-label="Primary navigation">
-      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+
+    <button
+      type="button"
+      class="nav-toggle"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="primary-nav"
+      aria-label="Toggle navigation menu"
+      (click)="toggleMenu()"
+    >
+      {{ menuOpen() ? 'Close' : 'Menu' }}
+    </button>
+
+    <nav id="primary-nav" [class.open]="menuOpen()" aria-label="Primary navigation">
+      <a
+        routerLink="/"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        (click)="closeMenu()"
         >Home</a
       >
-      <a routerLink="/analyze" routerLinkActive="active">Analyze</a>
-      <a routerLink="/about" routerLinkActive="active">About</a>
+      <a routerLink="/analyze" routerLinkActive="active" (click)="closeMenu()">Analyze</a>
+      <a routerLink="/improve" routerLinkActive="active" (click)="closeMenu()">Improve</a>
+      <a routerLink="/cover-letter" routerLinkActive="active" (click)="closeMenu()">Cover Letter</a>
+      <a routerLink="/interview" routerLinkActive="active" (click)="closeMenu()">Interview</a>
+      <a routerLink="/roadmap" routerLinkActive="active" (click)="closeMenu()">Roadmap</a>
+      <a routerLink="/compare" routerLinkActive="active" (click)="closeMenu()">Compare</a>
+      <a routerLink="/history" routerLinkActive="active" (click)="closeMenu()">History</a>
+      <a routerLink="/how-it-works" routerLinkActive="active" (click)="closeMenu()"
+        >How it works</a
+      >
     </nav>
   </div>
 </header>

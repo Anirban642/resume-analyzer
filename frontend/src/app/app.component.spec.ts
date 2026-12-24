@@ -15,6 +15,16 @@ describe('AppComponent', () => {
     const links = Array.from(fixture.nativeElement.querySelectorAll('nav a')).map((a) =>
       (a as HTMLElement).textContent?.trim(),
     );
-    expect(links).toEqual(['Home', 'Analyze', 'About']);
+    expect(links).toEqual([
+      'Home',
+      'Analyze',
+      'Improve',
+      'Cover Letter',
+      'Interview',
+      'Roadmap',
+      'Compare',
+      'History',
+      'How it works',
+    ]);
   });
 });

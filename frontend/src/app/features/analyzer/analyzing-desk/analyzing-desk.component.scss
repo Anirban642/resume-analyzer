@@ -1,0 +1,162 @@
+.desk-wrap {
+  background: var(--tray-bg);
+  border: 1px solid var(--ink-rule);
+  padding: clamp(1rem, 2.5vw, 1.75rem);
+}
+
+.desk-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+
+  h2 {
+    margin: 0.2rem 0 0;
+  }
+}
+
+.elapsed-val {
+  color: var(--ink-primary);
+}
+
+.proof-sheet {
+  position: relative;
+  background: var(--sheet-bg);
+  border: 1px solid var(--ink-rule);
+  padding: 1.5rem;
+  min-height: 280px;
+  overflow: hidden;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent,
+    transparent 27px,
+    rgba(212, 215, 206, 0.45) 28px
+  );
+}
+
+.scan-ruler {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--proof-red);
+  box-shadow: 0 4px 18px rgba(200, 50, 31, 0.35);
+  animation: scanDesk 4.2s ease-in-out infinite;
+}
+
+@keyframes scanDesk {
+  0% {
+    transform: translateY(16px);
+  }
+  50% {
+    transform: translateY(240px);
+  }
+  100% {
+    transform: translateY(16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scan-ruler {
+    animation: none;
+    transform: translateY(120px);
+  }
+}
+
+.proof-line {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--ink-secondary);
+  margin-bottom: 0.9rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+
+  &.done {
+    color: var(--ink-primary);
+  }
+}
+
+.proof-stamp {
+  font-size: 0.65rem;
+  color: var(--proof-red);
+  border: 1px solid var(--proof-red);
+  padding: 0.08rem 0.35rem;
+  text-transform: uppercase;
+}
+
+.stage-msg {
+  color: var(--ink-secondary);
+}
+
+.wakeup-note {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin: 0.85rem 0 0;
+}
+
+.stage-rail {
+  padding: 1.15rem;
+}
+
+.rail-title {
+  margin-bottom: 0.5rem;
+}
+
+.stage-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px dashed var(--ink-rule);
+  font-size: 0.88rem;
+}
+
+.stage-dot {
+  width: 14px;
+  height: 14px;
+  margin-top: 0.2rem;
+  border: 1.5px solid var(--ink-rule);
+  border-radius: 50%;
+  flex-shrink: 0;
+
+  &.done {
+    background: #175c36;
+    border-color: #175c36;
+  }
+
+  &.active {
+    background: var(--proof-red);
+    border-color: var(--proof-red);
+  }
+}
+
+.error-box {
+  margin-top: 0.9rem;
+  padding: 0.75rem;
+  background: var(--proof-red-tint);
+  border: 1px solid var(--proof-red);
+  color: var(--proof-red);
+
+  p {
+    margin: 0.3rem 0 0;
+    font-size: 0.85rem;
+  }
+}
+
+.tip-copy {
+  font-size: 0.85rem;
+  color: var(--ink-secondary);
+  margin: 0.35rem 0 0;
+}
+
+.desk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.1rem;
+}

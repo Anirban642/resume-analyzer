@@ -11,12 +11,29 @@ describe('HomeComponent', () => {
     }).compileComponents();
   });
 
-  it('renders the hero heading and analyzer link', () => {
+  it('should render the editorial headline and sample preview', () => {
     const fixture = TestBed.createComponent(HomeComponent);
     fixture.detectChanges();
+    const compiled = fixture.nativeElement as HTMLElement;
+    expect(compiled.querySelector('h1')?.textContent).toContain('proofreader');
+    expect(compiled.textContent).toContain('Maya Lin');
+  });
 
-    const el = fixture.nativeElement as HTMLElement;
-    expect(el.querySelector('h1')?.textContent).toContain('marked-up editorial review');
-    expect(el.querySelector('a[href="/analyze"]')?.textContent).toContain('Proof Resume');
+  it('should open and close the precomputed sample report without calling the API', () => {
+    const fixture = TestBed.createComponent(HomeComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+
+    expect(component.showSample()).toBe(false);
+    component.openSample();
+    fixture.detectChanges();
+    expect(component.showSample()).toBe(true);
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Precomputed Demo — No LLM Call',
+    );
+
+    component.closeSample();
+    fixture.detectChanges();
+    expect(component.showSample()).toBe(false);
   });
 });
