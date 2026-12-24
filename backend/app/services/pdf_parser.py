@@ -3,10 +3,12 @@ from io import BytesIO
 from pypdf import PdfReader
 from pypdf.errors import PdfReadError
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 
-MAX_FILE_BYTES = 5 * 1024 * 1024  # 5 MB
-MAX_PDF_PAGES = 10
+_settings = get_settings()
+MAX_FILE_BYTES = _settings.max_file_bytes
+MAX_PDF_PAGES = _settings.max_pdf_pages
 PDF_MAGIC_BYTES = b"%PDF-"
 
 
