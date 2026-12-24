@@ -2,7 +2,7 @@ import re
 
 import httpx
 
-from app.core.config import Settings
+from app.core.config import Settings, get_settings
 from app.core.errors import AppError
 from app.llm.factory import get_analyzer
 from app.schemas.analysis import (
@@ -18,7 +18,7 @@ from app.services.skill_matcher import (
     load_skill_map,
 )
 
-MAX_RESUME_CHARS = 30_000
+MAX_RESUME_CHARS = get_settings().max_resume_chars
 
 
 def _build_requirements_from_report(
@@ -39,7 +39,6 @@ def _build_requirements_from_report(
     return requirements
 
 
-
 def _expand_requirement(
     label: str,
     tier: str,
@@ -58,6 +57,7 @@ def _expand_requirement(
         else:
             out.append(ExtractedRequirement(label=part, tier=tier, alternatives=[part]))
     return out
+
 
 def _apply_deterministic_post_processing(
     report: ResumeAnalysis,

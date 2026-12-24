@@ -32,9 +32,15 @@
 }
 
 @keyframes ruler-scan {
-  0% { transform: translateY(10px); }
-  50% { transform: translateY(230px); }
-  100% { transform: translateY(10px); }
+  0% {
+    transform: translateY(10px);
+  }
+  50% {
+    transform: translateY(230px);
+  }
+  100% {
+    transform: translateY(10px);
+  }
 }
 
 .ghost-lines {
@@ -44,7 +50,7 @@
 
   div {
     height: 10px;
-    background: #E8EAE3;
+    background: var(--color-surface-muted);
   }
 }
 

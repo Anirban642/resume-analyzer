@@ -49,9 +49,7 @@ def test_acceptance_full_resume_and_jd_matrix() -> None:
         ExtractedRequirement(
             label="Responsive design", tier="must", alternatives=["Responsive design"]
         ),
-        ExtractedRequirement(
-            label="Authentication", tier="must", alternatives=["Authentication"]
-        ),
+        ExtractedRequirement(label="Authentication", tier="must", alternatives=["Authentication"]),
         ExtractedRequirement(label="Authorization", tier="must", alternatives=["Authorization"]),
         ExtractedRequirement(label="Angular with TypeScript", tier="must"),
         ExtractedRequirement(label="Java with Spring Boot", tier="must"),

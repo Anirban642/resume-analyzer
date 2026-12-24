@@ -82,7 +82,9 @@
   gap: 0.85rem;
   min-height: 245px;
   overflow: hidden;
-  transition: border-color 0.16s ease, background 0.16s ease;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
 
   &.dragging {
     border-color: var(--proof-red);
@@ -97,7 +99,9 @@
     padding: 0.75rem 1.15rem;
     max-width: 100%;
     transform: translateY(10px);
-    transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.2s ease;
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1),
+      border-color 0.2s ease;
   }
 
   .file-name {

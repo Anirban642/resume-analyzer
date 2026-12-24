@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from langchain_ollama import ChatOllama
 
-from app.core.config import settings
+from app.core.config import get_settings
 from app.schemas.analysis import SkillExtraction
 from app.services.skill_matcher import classify_skills, load_skill_map
 
@@ -61,6 +61,7 @@ SAMPLES = [
 
 
 def main() -> None:
+    settings = get_settings()
     llm = ChatOllama(
         model=settings.ollama_model,
         base_url=settings.ollama_base_url,

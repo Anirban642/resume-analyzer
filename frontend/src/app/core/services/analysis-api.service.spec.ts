@@ -1,8 +1,5 @@
 import { provideHttpClient } from '@angular/common/http';
-import {
-  HttpTestingController,
-  provideHttpClientTesting,
-} from '@angular/common/http/testing';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 
 import { ResumeAnalysis } from '../models/analysis.model';
@@ -51,11 +48,9 @@ describe('AnalysisApiService', () => {
 
   it('maps backend error payload to Error message', () => {
     let errorMessage = '';
-    service
-      .analyze({ file: null, resumeText: 'My resume', jobDescription: '' })
-      .subscribe({
-        error: (err: Error) => (errorMessage = err.message),
-      });
+    service.analyze({ file: null, resumeText: 'My resume', jobDescription: '' }).subscribe({
+      error: (err: Error) => (errorMessage = err.message),
+    });
 
     const req = httpMock.expectOne((r) => r.url.endsWith('/api/analyze'));
     req.flush(

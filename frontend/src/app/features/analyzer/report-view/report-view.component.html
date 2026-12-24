@@ -5,7 +5,9 @@
   </div>
   <div class="toolbar-actions">
     <button type="button" class="btn-secondary" (click)="onNewReview()">New Review</button>
-    <button type="button" class="btn-primary" (click)="downloadMarkdown()">Download Markdown</button>
+    <button type="button" class="btn-primary" (click)="downloadMarkdown()">
+      Download Markdown
+    </button>
   </div>
 </section>
 
@@ -18,7 +20,9 @@
       </div>
       <div class="ats-note">
         <p>{{ report().ats_score_note }}</p>
-        <small class="mono-label">Editorial estimate based on structure, evidence, and keyword alignment.</small>
+        <small class="mono-label"
+          >Editorial estimate based on structure, evidence, and keyword alignment.</small
+        >
       </div>
     </section>
 
@@ -32,7 +36,9 @@
       @if (report().strengths.length > 0) {
         <ul class="mark-list strengths">
           @for (item of report().strengths; track item) {
-            <li><mark>{{ item }}</mark></li>
+            <li>
+              <mark>{{ item }}</mark>
+            </li>
           }
         </ul>
       } @else {

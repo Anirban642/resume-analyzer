@@ -3,9 +3,10 @@ from collections import defaultdict, deque
 
 from fastapi import Request
 
+from app.core.config import get_settings
 from app.core.errors import AppError
 
-RATE_LIMIT_MAX_REQUESTS = 10
+RATE_LIMIT_MAX_REQUESTS = get_settings().rate_limit_max_requests
 RATE_LIMIT_WINDOW_SECONDS = 60
 
 _request_timestamps: dict[str, deque[float]] = defaultdict(deque)
